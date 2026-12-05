@@ -1,0 +1,117 @@
+---
+title: Keep your AI agent’s knowledge up to date
+sidebar_label: Keep knowledge up to date
+description: Update a ReplyNinja AI agent's knowledge automatically from your own systems, so it always answers with your current services, hours, prices and policies.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Keep your AI agent’s knowledge up to date
+
+Your AI agent answers customers from its **knowledge items**. When something changes in your business (opening hours,
+services, prices, availability, policies), the agent should know at once. This guide keeps a knowledge item in sync
+with the system where that information already lives, so the agent never gives outdated answers.
+
+It works the same for any business, for example:
+
+| Business | What to keep in sync | Where it usually lives |
+|---|---|---|
+| Clinic or salon | Services, doctors or staff, opening hours | Booking system |
+| Real estate | Available units, areas, price ranges | Listings database or CRM |
+| School or training center | Courses, dates, fees | Course platform or spreadsheet |
+| Restaurant or café | Menu, branches, hours | Website or CMS |
+| SaaS or service company | Plans, features, support hours | Website, help center |
+| Online store | Products, stock, delivery terms | E-commerce platform |
+
+**You need:** a key with `ai_agents:write`, and the id of your agent (`GET /ai-agents`).
+
+## How knowledge items work
+
+| Mode | Use it for |
+|---|---|
+| `train` | What the agent should know: FAQs, services, opening hours, prices, policies. |
+| `send` | Content the agent sends when a customer asks, described by `send_trigger` (e.g. *“when they ask for the brochure”*). |
+
+An agent can have up to 10 items, up to 50,000 characters each and 200,000 in total. Several focused items (one for
+services, one for hours and locations, one for policies) work better than one huge one, and are easier to update.
+
+## 1. Create the item once
+
+<Tabs groupId="lang">
+<TabItem value="curl" label="curl">
+
+```bash
+curl -X POST https://api.replyninja.net/public-api/v1/ai-agents/$AGENT_ID/knowledge-items \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"mode": "train", "content": "Opening hours: Sunday to Thursday, 9 am to 6 pm. Closed on public holidays."}'
+```
+
+</TabItem>
+<TabItem value="node" label="Node.js">
+
+```js
+const api = 'https://api.replyninja.net/public-api/v1';
+const headers = {
+  Authorization: `Bearer ${process.env.REPLYNINJA_API_KEY}`,
+  'Content-Type': 'application/json',
+};
+
+const res = await fetch(`${api}/ai-agents/${process.env.AGENT_ID}/knowledge-items`, {
+  method: 'POST',
+  headers,
+  body: JSON.stringify({mode: 'train', content: 'Opening hours: Sunday to Thursday, 9 am to 6 pm.'}),
+});
+const {data} = await res.json();
+console.log('save this id:', data.id);
+```
+
+</TabItem>
+</Tabs>
+
+Save the returned `id` in your system, next to the agent id.
+
+## 2. Update it whenever your data changes
+
+Build the text from your own data and replace the item’s content. Run it when the data changes (from a webhook or
+an “on save” hook in your system), or on a schedule.
+
+This example turns a list of services into text. Swap in whatever your business offers: rooms, courses, menu items,
+units or plans.
+
+```js
+function servicesText(services) {
+  const lines = services.map(s =>
+    `- ${s.name}: ${s.description}${s.price ? `, ${s.price}` : ''}${s.available ? '' : ' (currently unavailable)'}`,
+  );
+  return ['Our services:', ...lines].join('\n');
+}
+
+async function syncServices(services) {
+  const res = await fetch(`${api}/ai-agents/${AGENT_ID}/knowledge-items/${ITEM_ID}`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({content: servicesText(services)}),
+  });
+  const body = await res.json();
+  if (!body.success) throw new Error(`${body.data.code}: ${body.data.message}`);
+}
+```
+
+The agent uses the new content for its next replies. An item’s `mode` can’t change; to switch, add a new item and
+delete the old one.
+
+## 3. Handle errors
+
+| Code | Likely cause |
+|---|---|
+| `resource_not_found` | The agent or item was deleted in the dashboard. Create the item again and save the new id. |
+| `validation_failed` | Content over 50,000 characters, or the agent is over 200,000 in total. Split it into items. |
+| `rate_limited` | Too many updates at once. Debounce: sync at most once every few seconds. |
+
+## Tips
+
+- Write content the way you’d brief a new employee: short lines, real facts and numbers, no marketing language.
+- Say what’s unavailable or fully booked, so the agent doesn’t offer it.
+- Use a dedicated key with only `ai_agents:write` for this job.

@@ -205,10 +205,10 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/MessageBotInput" }
             example:
-              name: Price question
-              specific_words: [price, how much]
+              name: Opening hours
+              specific_words: [opening hours, when are you open]
               send_message: true
-              messages: [{ body: "Our prices start at 199 EGP. Want the full list?" }]
+              messages: [{ body: "We're open Sunday to Thursday, 9 am to 6 pm. How can we help?" }]
               ban_user: false
               add_to_contacts: true
               remove_from_contacts: false
@@ -260,10 +260,10 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/CommentBotInput" }
             example:
-              name: Price in comments
-              specific_words: [price]
+              name: Details in private
+              specific_words: [details, info]
               send_private_reply: true
-              private_replies: [{ body: "Hi! We sent you the prices in a private message." }]
+              private_replies: [{ body: "Hi! We sent you the details in a private message." }]
               reply_on_private_reply_failure: false
               send_reply: true
               replies: [{ body: "Check your messages 📩", alt_responses: ["Sent you a message!"] }]
@@ -349,11 +349,11 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/AIAgentInput" }
             example:
-              name: Store assistant
+              name: Customer assistant
               ai_name: Nour
               tone: friendly
-              conversation_target: sell_products
-              instructions: Answer questions about our products, prices and delivery. Keep replies short and friendly, and suggest the best product for what the customer needs.
+              conversation_target: customer_support
+              instructions: Answer questions about our services, opening hours and policies. Keep replies short and friendly, and hand the chat to a human when you can't help.
       responses:
         "201":
           description: Created
@@ -465,7 +465,7 @@ paths:
       tags: [Knowledge items]
       summary: Add a knowledge item
       description: |
-        `train` items teach the agent (FAQs, prices, policies). `send` items are sent to the contact when
+        `train` items teach the agent (FAQs, services, opening hours, policies). `send` items are sent to the contact when
         `send_trigger` matches. Limits: 10 items per agent, 50,000 characters per item, 200,000 per agent.
         Scope: `ai_agents:write`.
       operationId: createKnowledgeItem
@@ -478,7 +478,7 @@ paths:
             schema: { $ref: "#/components/schemas/KnowledgeItemInput" }
             example:
               mode: train
-              content: "Delivery: 2–4 days to all of Egypt, free over 1,000 EGP. Returns within 14 days."
+              content: "Opening hours: Sunday to Thursday, 9 am to 6 pm. Book appointments by phone or in this chat."
       responses:
         "201":
           description: Created
@@ -583,7 +583,7 @@ paths:
                 delay_minutes: { type: integer, minimum: 3, maximum: 1410, description: Minutes without a reply from the contact before the agent follows up (up to 23.5 hours). }
                 instructions: { type: string, maxLength: 500, description: What the follow-up should say or ask. }
                 is_active: { type: boolean, default: true }
-            example: { delay_minutes: 60, instructions: Ask if they still want to complete their order and offer help. }
+            example: { delay_minutes: 60, instructions: Ask if they still need help and offer to answer any remaining questions. }
       responses:
         "201":
           description: Created

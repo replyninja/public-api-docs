@@ -7,7 +7,7 @@ description: Use ReplyNinja AI agent reminders to follow up automatically with c
 # Follow up with customers who stop replying
 
 A **reminder** makes your AI agent send a follow-up when a customer stops replying, from 3 minutes to 23.5 hours later.
-Customers who were about to order often just got busy; one friendly nudge brings many of them back.
+Customers who were about to book, buy or sign up often just got busy; one friendly nudge brings many of them back.
 
 **You need:** a key with `ai_agents:write` and your agent’s id.
 
@@ -17,7 +17,7 @@ Customers who were about to order often just got busy; one friendly nudge brings
 curl -X POST https://api.replyninja.net/public-api/v1/ai-agents/$AGENT_ID/reminders \
   -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"delay_minutes": 60, "instructions": "Ask if they still want to complete their order and offer help with sizes."}'
+  -d '{"delay_minutes": 60, "instructions": "Ask if they still need help and offer to answer any remaining questions."}'
 ```
 
 | Field | Rules |
@@ -30,8 +30,8 @@ A common setup is two reminders: a soft one after an hour, and a last one after 
 
 ## Pause and resume
 
-Updating a reminder changes only the fields you send, so pausing one is a single call. Useful during holidays, sales
-or when your stock runs out:
+Updating a reminder changes only the fields you send, so pausing one is a single call. Useful during holidays, busy
+periods or when you’re fully booked:
 
 ```bash
 curl -X PUT https://api.replyninja.net/public-api/v1/ai-agents/$AGENT_ID/reminders/$REMINDER_ID \

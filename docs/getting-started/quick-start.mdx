@@ -14,7 +14,7 @@ This guide takes you from no key to your first successful request.
 
 1. Sign in to the [ReplyNinja dashboard](https://bot.replyninja.net/) as the account owner.
 2. Open **Integrations → ReplyNinja API** and click **Create API key**.
-3. Give the key a name (for example *Store sync*), choose its [permissions](/concepts/permissions/) and how long it lasts.
+3. Give the key a name (for example *CRM sync*), choose its [permissions](/concepts/permissions/) and how long it lasts.
 4. Copy the key. It starts with `replyninja_sk_live_` and **is shown only once**.
 
 :::caution Keep your key secret
@@ -72,7 +72,7 @@ You get the key, its permissions and your plan:
   "status_code": 200,
   "data": {
     "id": "9b1d7c2e-...",
-    "name": "Store sync",
+    "name": "CRM sync",
     "org_id": "f548...",
     "permissions": ["profiles:read", "bots:write", "ai_agents:write"],
     "expires_at": "2027-12-05T17:42:00Z",
@@ -96,7 +96,7 @@ curl https://api.replyninja.net/public-api/v1/profiles \
   "success": true,
   "status_code": 200,
   "data": [
-    {"id": "e9dc...", "platform_id": "FB", "name": "Ninja Store", "ai_agent_id": ""},
+    {"id": "e9dc...", "platform_id": "FB", "name": "Ninja Business", "ai_agent_id": ""},
     {"id": "4b7a...", "platform_id": "WA", "name": "+20 100 000 0000", "ai_agent_id": "5b0f..."}
   ]
 }
@@ -105,5 +105,5 @@ curl https://api.replyninja.net/public-api/v1/profiles \
 ## Next steps
 
 - Learn how [responses and errors](/concepts/responses/) are shaped, so your code can handle both.
-- Follow a guide: [keep your AI agent’s knowledge in sync with your store](/guides/sync-knowledge-from-your-store/).
+- Follow a guide: [keep your AI agent’s knowledge up to date](/guides/keep-knowledge-up-to-date/).
 - Browse every endpoint in the [API reference](/api/replyninja-api/).

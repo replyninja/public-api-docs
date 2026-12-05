@@ -6,8 +6,8 @@ description: Agencies and multi-brand businesses can create the same ReplyNinja 
 
 # Set up the same bots on every profile
 
-If you run several pages or numbers, the same bots usually belong on all of them: a price-question bot, a
-“where is my order” bot, a comment bot for your ads. This guide creates them on every profile in one run.
+If you run several pages or numbers, the same bots usually belong on all of them: an opening-hours bot, a
+“how do I book?” bot, a comment bot for your ads. This guide creates them on every profile in one run.
 
 **You need:** a key with `profiles:read` and `bots:write`.
 
@@ -29,10 +29,10 @@ Each profile has a `platform_id`: `FB` (Facebook page), `IG` (Instagram account)
 
 ```js
 const messageBot = {
-  name: 'Price question',
-  specific_words: ['price', 'how much', 'بكام', 'السعر'],
+  name: 'Opening hours',
+  specific_words: ['opening hours', 'when are you open', 'مواعيد'],
   send_message: true,
-  messages: [{body: 'Our prices start at 299 EGP. Want the full list?'}],
+  messages: [{body: 'We’re open Sunday to Thursday, 9 am to 6 pm. How can we help?'}],
   ban_user: false,
   add_to_contacts: true,
   remove_from_contacts: false,
@@ -40,10 +40,10 @@ const messageBot = {
 };
 
 const commentBot = {
-  name: 'Price in comments',
-  specific_words: ['price', 'بكام'],
+  name: 'Details in private',
+  specific_words: ['details', 'info', 'تفاصيل'],
   send_private_reply: true,
-  private_replies: [{body: 'Hi! We sent you the prices in a private message.'}],
+  private_replies: [{body: 'Hi! We sent you the details in a private message.'}],
   reply_on_private_reply_failure: false,
   send_reply: true,
   replies: [{body: 'Check your messages 📩', alt_responses: ['Sent you a message!', 'Check your inbox 👀']}],

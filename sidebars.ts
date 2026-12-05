@@ -39,7 +39,7 @@ const sidebars: SidebarsConfig = {
       label: 'Guides',
       collapsed: false,
       items: [
-        'guides/sync-knowledge-from-your-store',
+        'guides/keep-knowledge-up-to-date',
         'guides/bots-for-every-client',
         'guides/follow-up-reminders',
       ],
