@@ -65,4 +65,4 @@ Every push to `main` deploys; pull requests get preview links.
 - American English, short sentences, active voice. Write for a developer reading quickly.
 - Every claim must match the API's real behavior. When in doubt, check the spec.
 - Code samples use `$REPLYNINJA_API_KEY`, never a real key.
-- Red is ReplyNinja's brand colour: use `:::caution` (yellow) for warnings.
+- Red is ReplyNinja's brand color: use `:::caution` (yellow) for warnings.
