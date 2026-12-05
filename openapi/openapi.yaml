@@ -1,0 +1,1016 @@
+openapi: 3.1.0
+info:
+  title: ReplyNinja API
+  version: "1.0.0"
+  summary: Manage ReplyNinja bots, AI agents and their knowledge from your own systems.
+  termsOfService: https://replyninja.net/terms-and-conditions/
+  description: |
+    The ReplyNinja API lets your own systems manage the bots and AI agents of your ReplyNinja account.
+
+    **Plans.** The API is available on the Professional and Company plans.
+
+    **Authentication.** Create a key in the dashboard (Integrations → ReplyNinja API) and send it in the
+    `Authorization` header: `Authorization: Bearer replyninja_sk_live_…`. Keys are shown once, so store them safely.
+
+    **Permissions.** Each key has scopes. A write scope also allows reading the same resource.
+
+    | Scope | Allows |
+    |---|---|
+    | `profiles:read` | List your connected pages and WhatsApp numbers |
+    | `bots:read` / `bots:write` | Read / manage comment and message bots |
+    | `ai_agents:read` / `ai_agents:write` | Read / manage AI agents, their knowledge items and reminders, and which account each agent replies on |
+
+    **Responses.** Every response has the same envelope: `success`, `message`, `status_code` and `data`.
+    On errors `data` is an `Error` object with a stable `code` your code can branch on.
+
+    **Rate limits.** 60 requests a minute per key, 120 a minute per account across all its keys, and 30 writes
+    (POST, PUT, DELETE) a minute per account. Responses carry `X-RateLimit-Limit`, `X-RateLimit-Remaining` and
+    `X-RateLimit-Reset`; a `429` also carries `Retry-After` (seconds). Request bodies are limited to 1 MB.
+  contact:
+    name: ReplyNinja support
+    url: https://docs.replyninja.net/
+servers:
+  - url: https://api.replyninja.net/public-api/v1
+security:
+  - apiKey: []
+tags:
+  - name: Account
+  - name: Profiles
+    description: Your connected Facebook pages, Instagram accounts and WhatsApp numbers.
+  - name: Bots
+    description: Comment bots (Facebook and Instagram) and message bots (all platforms) of one profile.
+  - name: AI agents
+  - name: Knowledge items
+    description: What an AI agent knows (`train`) or sends (`send`). Text only in v1.
+  - name: Reminders
+    description: Follow-up messages an AI agent sends when a contact stops replying.
+
+paths:
+  /me:
+    get:
+      tags: [Account]
+      summary: Check your key
+      description: Returns the key making the request, its scopes and your plan. Needs no scope.
+      operationId: getMe
+      responses:
+        "200":
+          description: The key
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/Me" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402": { $ref: "#/components/responses/SubscriptionInactive" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles:
+    get:
+      tags: [Profiles]
+      summary: List profiles
+      description: "Scope: `profiles:read`."
+      operationId: listProfiles
+      responses:
+        "200":
+          description: Your profiles
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Profile" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/ai-agent:
+    put:
+      tags: [Profiles, AI agents]
+      summary: Assign an AI agent to a profile
+      description: "Sets the AI agent that replies on the profile, or removes it with `null`. Scope: `ai_agents:write`."
+      operationId: assignAIAgent
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ai_agent_id:
+                  type: [string, "null"]
+                  format: uuid
+                  description: The agent to reply on this profile, or null to remove it.
+            example: { ai_agent_id: "5b0f6f3e-2c1a-4f5e-9d7a-1f2e3d4c5b6a" }
+      responses:
+        "200":
+          description: Assigned
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          profile_id: { type: string, format: uuid }
+                          ai_agent_id: { type: [string, "null"], format: uuid }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ProfileInactive" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/bots:
+    get:
+      tags: [Bots]
+      summary: List bots
+      description: "Scope: `bots:read`."
+      operationId: listBots
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/page"
+      responses:
+        "200":
+          description: A page of bots
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        allOf:
+                          - $ref: "#/components/schemas/Pagination"
+                          - properties:
+                              data:
+                                type: array
+                                items: { $ref: "#/components/schemas/Bot" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ProfileInactive" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/bots/{botId}:
+    get:
+      tags: [Bots]
+      summary: Get a bot
+      description: "Scope: `bots:read`."
+      operationId: getBot
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/botId"
+      responses:
+        "200": { $ref: "#/components/responses/BotResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    delete:
+      tags: [Bots]
+      summary: Delete a bot
+      description: "Scope: `bots:write`."
+      operationId: deleteBot
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/botId"
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/bots/message:
+    post:
+      tags: [Bots]
+      summary: Create a message bot
+      description: "Replies to private messages that contain one of `specific_words`. All platforms. Scope: `bots:write`."
+      operationId: createMessageBot
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MessageBotInput" }
+            example:
+              name: Price question
+              specific_words: [price, how much]
+              send_message: true
+              messages: [{ body: "Our prices start at 199 EGP. Want the full list?" }]
+              ban_user: false
+              add_to_contacts: true
+              remove_from_contacts: false
+              is_active: true
+      responses:
+        "201": { $ref: "#/components/responses/BotCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ProfileInactive" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/bots/message/{botId}:
+    put:
+      tags: [Bots]
+      summary: Update a message bot
+      description: "Send the whole bot, as when creating it. Scope: `bots:write`."
+      operationId: updateMessageBot
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/botId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MessageBotInput" }
+      responses:
+        "200": { $ref: "#/components/responses/BotResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/bots/comment:
+    post:
+      tags: [Bots]
+      summary: Create a comment bot
+      description: "Acts on comments under your posts and ads. Facebook and Instagram profiles only. Scope: `bots:write`."
+      operationId: createCommentBot
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CommentBotInput" }
+            example:
+              name: Price in comments
+              specific_words: [price]
+              send_private_reply: true
+              private_replies: [{ body: "Hi! We sent you the prices in a private message." }]
+              reply_on_private_reply_failure: false
+              send_reply: true
+              replies: [{ body: "Check your messages 📩", alt_responses: ["Sent you a message!"] }]
+              hide_comment: false
+              delete_comment: false
+              ban_user: false
+              add_to_contacts: true
+              remove_from_contacts: false
+              is_active: true
+              link_to_all_posts: true
+              link_to_all_posts_except_posts_with_bots: false
+      responses:
+        "201": { $ref: "#/components/responses/BotCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ProfileInactive" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/bots/comment/{botId}:
+    put:
+      tags: [Bots]
+      summary: Update a comment bot
+      description: "Send the whole bot, as when creating it. Scope: `bots:write`."
+      operationId: updateCommentBot
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/botId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CommentBotInput" }
+      responses:
+        "200": { $ref: "#/components/responses/BotResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /ai-agents:
+    get:
+      tags: [AI agents]
+      summary: List AI agents
+      description: "Scope: `ai_agents:read`."
+      operationId: listAIAgents
+      parameters:
+        - $ref: "#/components/parameters/page"
+      responses:
+        "200":
+          description: A page of agents
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        allOf:
+                          - $ref: "#/components/schemas/Pagination"
+                          - properties:
+                              data:
+                                type: array
+                                items: { $ref: "#/components/schemas/AIAgent" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [AI agents]
+      summary: Create an AI agent
+      description: |
+        Only `name` is required; other fields get defaults in your account's language. A new agent starts
+        disabled (`is_enabled: false`) until you set it up. Your plan limits how many agents you can have
+        (`quota_exceeded`). Scope: `ai_agents:write`.
+      operationId: createAIAgent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AIAgentInput" }
+            example:
+              name: Store assistant
+              ai_name: Nour
+              tone: friendly
+              conversation_target: sell_products
+              instructions: Answer questions about our products, prices and delivery. Keep replies short and friendly, and suggest the best product for what the customer needs.
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/AIAgent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /ai-agents/{agentId}:
+    get:
+      tags: [AI agents]
+      summary: Get an AI agent
+      description: "Scope: `ai_agents:read`."
+      operationId: getAIAgent
+      parameters:
+        - $ref: "#/components/parameters/agentId"
+      responses:
+        "200":
+          description: The agent
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/AIAgent" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    put:
+      tags: [AI agents]
+      summary: Update an AI agent
+      description: |
+        Send the whole agent. Unlike creating, updating needs every field the dashboard asks for:
+        `name`, `ai_name`, `ai_gender`, `conversation_target`, `language`, `dialect` and `instructions`
+        (at least 100 characters). Scope: `ai_agents:write`.
+      operationId: updateAIAgent
+      parameters:
+        - $ref: "#/components/parameters/agentId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AIAgentInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/AIAgent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    delete:
+      tags: [AI agents]
+      summary: Delete an AI agent
+      description: "Scope: `ai_agents:write`."
+      operationId: deleteAIAgent
+      parameters:
+        - $ref: "#/components/parameters/agentId"
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /ai-agents/{agentId}/knowledge-items:
+    get:
+      tags: [Knowledge items]
+      summary: List knowledge items
+      description: "Up to 10 items per agent, so there's one page. Scope: `ai_agents:read`."
+      operationId: listKnowledgeItems
+      parameters:
+        - $ref: "#/components/parameters/agentId"
+      responses:
+        "200":
+          description: The agent's items
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/KnowledgeItem" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Knowledge items]
+      summary: Add a knowledge item
+      description: |
+        `train` items teach the agent (FAQs, prices, policies). `send` items are sent to the contact when
+        `send_trigger` matches. Limits: 10 items per agent, 50,000 characters per item, 200,000 per agent.
+        Scope: `ai_agents:write`.
+      operationId: createKnowledgeItem
+      parameters:
+        - $ref: "#/components/parameters/agentId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KnowledgeItemInput" }
+            example:
+              mode: train
+              content: "Delivery: 2–4 days to all of Egypt, free over 1,000 EGP. Returns within 14 days."
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/KnowledgeItem" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /ai-agents/{agentId}/knowledge-items/{itemId}:
+    put:
+      tags: [Knowledge items]
+      summary: Update a knowledge item
+      description: "An item's `mode` can't change; add a new item instead. Files already on the item are kept. Scope: `ai_agents:write`."
+      operationId: updateKnowledgeItem
+      parameters:
+        - $ref: "#/components/parameters/agentId"
+        - $ref: "#/components/parameters/itemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KnowledgeItemInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/KnowledgeItem" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    delete:
+      tags: [Knowledge items]
+      summary: Delete a knowledge item
+      description: "Scope: `ai_agents:write`."
+      operationId: deleteKnowledgeItem
+      parameters:
+        - $ref: "#/components/parameters/agentId"
+        - $ref: "#/components/parameters/itemId"
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /ai-agents/{agentId}/reminders:
+    get:
+      tags: [Reminders]
+      summary: List reminders
+      description: "Scope: `ai_agents:read`."
+      operationId: listReminders
+      parameters:
+        - $ref: "#/components/parameters/agentId"
+      responses:
+        "200":
+          description: The agent's reminders
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Reminder" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Reminders]
+      summary: Add a reminder
+      description: "Scope: `ai_agents:write`."
+      operationId: createReminder
+      parameters:
+        - $ref: "#/components/parameters/agentId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [delay_minutes, instructions]
+              properties:
+                delay_minutes: { type: integer, minimum: 3, maximum: 1410, description: Minutes without a reply from the contact before the agent follows up (up to 23.5 hours). }
+                instructions: { type: string, maxLength: 500, description: What the follow-up should say or ask. }
+                is_active: { type: boolean, default: true }
+            example: { delay_minutes: 60, instructions: Ask if they still want to complete their order and offer help. }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/Reminder" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /ai-agents/{agentId}/reminders/{reminderId}:
+    put:
+      tags: [Reminders]
+      summary: Update a reminder
+      description: "Only the fields you send change, so `{\"is_active\": false}` pauses a reminder. Scope: `ai_agents:write`."
+      operationId: updateReminder
+      parameters:
+        - $ref: "#/components/parameters/agentId"
+        - $ref: "#/components/parameters/reminderId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                delay_minutes: { type: integer, minimum: 3, maximum: 1410 }
+                instructions: { type: string, maxLength: 500 }
+                is_active: { type: boolean }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/Reminder" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    delete:
+      tags: [Reminders]
+      summary: Delete a reminder
+      description: "Scope: `ai_agents:write`."
+      operationId: deleteReminder
+      parameters:
+        - $ref: "#/components/parameters/agentId"
+        - $ref: "#/components/parameters/reminderId"
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: "replyninja_sk_live_<64 hex characters>"
+      description: Create keys in the dashboard under Integrations → ReplyNinja API.
+
+  parameters:
+    profileId:
+      name: profileId
+      in: path
+      required: true
+      description: A profile id from `GET /profiles`.
+      schema: { type: string, format: uuid }
+    botId:
+      name: botId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    agentId:
+      name: agentId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    itemId:
+      name: itemId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    reminderId:
+      name: reminderId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    page:
+      name: page
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, default: 1 }
+
+  responses:
+    Deleted:
+      description: Deleted
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Envelope"
+              - properties:
+                  data: { type: "null" }
+    BotResponse:
+      description: The bot
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Envelope"
+              - properties:
+                  data: { $ref: "#/components/schemas/Bot" }
+    BotCreated:
+      description: Created
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Envelope"
+              - properties:
+                  data: { $ref: "#/components/schemas/Bot" }
+    BadRequest:
+      description: "`bad_request`: the body isn't valid JSON for this endpoint."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Unauthorized:
+      description: "`invalid_api_key`, `api_key_disabled` or `api_key_expired`."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+          example:
+            success: false
+            message: Unauthorized
+            status_code: 401
+            data: { code: invalid_api_key, message: The API key is invalid }
+    SubscriptionInactive:
+      description: "`subscription_inactive`: your subscription has ended."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Forbidden:
+      description: "`plan_not_eligible`, `insufficient_scope`, `feature_not_in_plan`, `quota_exceeded` or `forbidden`."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+          example:
+            success: false
+            message: Forbidden
+            status_code: 403
+            data: { code: insufficient_scope, message: "This API key doesn't have the \"bots:write\" permission. Add it to the key from the dashboard" }
+    NotFound:
+      description: "`resource_not_found`. Another account's resources also return this."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    ProfileInactive:
+      description: "`profile_inactive`: the profile is disconnected. Reconnect it from the dashboard."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    ValidationFailed:
+      description: "`validation_failed`: `fields` lists the invalid fields."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+          example:
+            success: false
+            message: Unprocessable Entity
+            status_code: 422
+            data: { code: validation_failed, message: Some fields are invalid, fields: { name: required } }
+    RateLimited:
+      description: "`rate_limited`. Wait `Retry-After` seconds."
+      headers:
+        Retry-After: { schema: { type: integer }, description: Seconds to wait. }
+        X-RateLimit-Limit: { schema: { type: integer } }
+        X-RateLimit-Remaining: { schema: { type: integer } }
+        X-RateLimit-Reset: { schema: { type: integer }, description: Unix time the window resets. }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  schemas:
+    Envelope:
+      type: object
+      required: [success, message, status_code, data]
+      properties:
+        success: { type: boolean }
+        message: { type: string, examples: [OK] }
+        status_code: { type: integer, examples: [200] }
+        data: {}
+    ErrorEnvelope:
+      allOf:
+        - $ref: "#/components/schemas/Envelope"
+        - properties:
+            success: { const: false }
+            data: { $ref: "#/components/schemas/Error" }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Stable; branch on this, not on `message`.
+          enum:
+            - invalid_api_key
+            - api_key_disabled
+            - api_key_expired
+            - subscription_inactive
+            - plan_not_eligible
+            - insufficient_scope
+            - feature_not_in_plan
+            - quota_exceeded
+            - forbidden
+            - resource_not_found
+            - profile_inactive
+            - profile_needs_reconnect
+            - validation_failed
+            - bad_request
+            - request_too_large
+            - rate_limited
+            - internal_error
+        message: { type: string, description: Human-readable; may change. }
+        fields:
+          type: object
+          additionalProperties: true
+          description: "For `validation_failed`: field name → problem."
+    Pagination:
+      type: object
+      properties:
+        total_count: { type: integer }
+        total_pages: { type: integer }
+        page_size: { type: integer }
+        page: { type: integer }
+        data: { type: array, items: {} }
+    Me:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        org_id: { type: string, format: uuid }
+        permissions: { type: array, items: { type: string }, examples: [[bots:write, ai_agents:read]] }
+        expires_at: { type: string, format: date-time }
+        plan_code: { type: string, examples: [ninja-pro-monthly-v2] }
+    Profile:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        platform_id: { type: string, enum: [FB, IG, WA], description: "FB = Facebook page, IG = Instagram account, WA = WhatsApp number." }
+        name: { type: string }
+        username: { type: string }
+        source_id: { type: string, description: The page, account or phone number id at Meta. }
+        is_active: { type: boolean }
+        ai_agent_id: { type: string, description: The agent replying on this profile, or empty. }
+        ai_agent: { $ref: "#/components/schemas/AIAgent" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+      additionalProperties: true
+    MessageText:
+      type: object
+      required: [body]
+      properties:
+        body: { type: string, minLength: 1 }
+    ReplyText:
+      type: object
+      required: [body]
+      properties:
+        body: { type: string, minLength: 1 }
+        alt_responses: { type: array, maxItems: 9, items: { type: string }, description: Other wordings, picked at random so replies don't look repeated. }
+    BotRules:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        specific_words: { type: array, maxItems: 1000, items: { type: string }, description: Keywords that trigger the bot. Empty = every message or comment. }
+        min_time_since_bot_last_engaged: { type: integer, minimum: 0, maximum: 63072000, description: Seconds before this bot can act on the same contact again. }
+        min_time_since_any_bot_engaged: { type: integer, minimum: 0, maximum: 63072000, description: Seconds since any bot last acted on the contact. }
+        send_template_id: { type: string, format: uuid, description: A template made in the dashboard to send. }
+        ban_user: { type: boolean }
+        add_to_contacts: { type: boolean }
+        remove_from_contacts: { type: boolean, description: Can't be true with add_to_contacts. }
+        is_active: { type: boolean }
+    MessageBotInput:
+      allOf:
+        - $ref: "#/components/schemas/BotRules"
+        - type: object
+          required: [name, send_message, ban_user, add_to_contacts, remove_from_contacts, is_active]
+          properties:
+            send_message: { type: boolean }
+            messages: { type: array, maxItems: 1, items: { $ref: "#/components/schemas/MessageText" }, description: Required when send_message is true. }
+          description: At least one action (send_message, send_template_id, ban_user, add_to_contacts or remove_from_contacts) must be chosen.
+    CommentBotInput:
+      allOf:
+        - $ref: "#/components/schemas/BotRules"
+        - type: object
+          required: [name, send_private_reply, reply_on_private_reply_failure, send_reply, hide_comment, delete_comment, ban_user, add_to_contacts, remove_from_contacts, is_active, link_to_all_posts, link_to_all_posts_except_posts_with_bots]
+          properties:
+            posts_watch_words: { type: array, items: { type: string }, description: Act only on posts containing these words. Can't be used with link_to_all_posts. }
+            send_private_reply: { type: boolean, description: Send a private message to the commenter. }
+            private_replies: { type: array, maxItems: 1, items: { $ref: "#/components/schemas/MessageText" } }
+            reply_on_private_reply_failure: { type: boolean }
+            fallback_replies: { type: array, maxItems: 1, items: { $ref: "#/components/schemas/MessageText" }, description: Public reply used when the private reply fails. }
+            send_reply: { type: boolean, description: Reply publicly under the comment. }
+            replies: { type: array, maxItems: 1, items: { $ref: "#/components/schemas/ReplyText" } }
+            hide_comment: { type: boolean }
+            delete_comment: { type: boolean }
+            react_type: { type: string, enum: [LIKE, LOVE, CARE, WOW, HAHA, SORRY, ANGRY], description: Facebook only. Can't be used with delete_comment. }
+            link_to_all_posts: { type: boolean, description: Act on every post and ad. }
+            link_to_all_posts_except_posts_with_bots: { type: boolean, description: Act on every post that has no other bot. }
+    Bot:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        trigger: { type: string, examples: [Comment, Message] }
+        is_active: { type: boolean }
+        specific_words: { type: array, items: { type: string } }
+        posts_watch_words: { type: array, items: { type: string } }
+        send_message: { type: boolean }
+        send_private_reply: { type: boolean }
+        send_reply: { type: boolean }
+        reply_on_private_reply_failure: { type: boolean }
+        hide_comment: { type: boolean }
+        delete_comment: { type: boolean }
+        ban_user: { type: boolean }
+        add_to_contacts: { type: boolean }
+        remove_from_contacts: { type: boolean }
+        react_type: { type: string }
+        min_time_since_bot_last_engaged: { type: integer }
+        min_time_since_any_bot_engaged: { type: integer }
+        link_to_all_posts: { type: boolean }
+        link_to_all_posts_except_posts_with_bots: { type: boolean }
+        responses:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              type: { type: string }
+              body: { type: string }
+              alt_responses: { type: array, items: { type: string } }
+              usage_count: { type: integer }
+        actions_count: { type: integer }
+        successful_actions_count: { type: integer }
+        failed_actions_count: { type: integer }
+        success_rate: { type: integer, description: Percent. }
+        engagements_count: { type: integer }
+        contacts_count: { type: integer }
+        last_engagement_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+      additionalProperties: true
+    AIAgentInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 3, maxLength: 255, description: Internal name, shown only to you. }
+        is_enabled: { type: boolean, default: false }
+        ai_name: { type: string, maxLength: 255, description: The name the agent introduces itself with. }
+        ai_gender: { type: string, enum: [female, male, neutral], default: female }
+        tone: { type: string, enum: [professional, friendly], default: professional }
+        conversation_target:
+          type: string
+          enum: [general_support, close_deals, sell_products, book_meeting, customer_support, lead_qualification, faq]
+          default: general_support
+        language: { type: string, maxLength: 255 }
+        dialect: { type: string, maxLength: 255 }
+        instructions: { type: string, maxLength: 10000, description: How the agent should behave. At least 100 characters when updating. }
+        assign_moderator_triggers: { type: string, maxLength: 2000, description: When to hand the chat to a human. }
+        mark_as_resolved_triggers: { type: string, maxLength: 2000 }
+        update_contact_fields_triggers: { type: string, maxLength: 1000 }
+        update_funnel_stage_triggers: { type: string, maxLength: 2000 }
+        update_sentiment_triggers: { type: string, maxLength: 2000 }
+        turn_off_replies_triggers: { type: string, maxLength: 2000, description: When the agent should stop replying to the contact. }
+        turn_off_replies_resume_minutes: { type: integer, minimum: 0, maximum: 43200, description: Minutes until replies come back on; 0 = never. }
+        turn_off_on_human_reply: { type: boolean, description: A human reply turns the agent off for that contact. }
+        human_reply_resume_minutes: { type: integer, minimum: 0, maximum: 43200 }
+    AIAgent:
+      allOf:
+        - $ref: "#/components/schemas/AIAgentInput"
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            org_id: { type: string, format: uuid }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+    KnowledgeItemInput:
+      type: object
+      required: [mode]
+      properties:
+        mode: { type: string, enum: [train, send], description: Required when creating; can't change later. }
+        content: { type: string, maxLength: 50000 }
+        send_trigger: { type: string, maxLength: 500, description: "For `send` items: when to send it." }
+    KnowledgeItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        ai_agent_id: { type: string, format: uuid }
+        mode: { type: string, enum: [train, send] }
+        content: { type: string }
+        send_trigger: { type: string }
+        status: { type: string }
+        error: { type: string }
+        attachments: { type: array, items: { type: object, additionalProperties: true }, description: Files added in the dashboard. }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Reminder:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        ai_agent_id: { type: string, format: uuid }
+        delay_minutes: { type: integer }
+        instructions: { type: string }
+        is_active: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
