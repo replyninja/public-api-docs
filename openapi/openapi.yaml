@@ -656,7 +656,7 @@ components:
     apiKey:
       type: http
       scheme: bearer
-      bearerFormat: "replyninja_sk_live_<64 hex characters>"
+      bearerFormat: "replyninja_sk_live_ followed by 64 hex characters"
       description: Create keys in the dashboard under Integrations → ReplyNinja API.
 
   parameters:

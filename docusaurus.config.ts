@@ -102,7 +102,7 @@ const config: Config = {
         sitemap: {
           changefreq: 'weekly',
           priority: 0.5,
-          ignorePatterns: ['/tags/**', '/search/**'],
+          ignorePatterns: ['/tags/**', '/search/**', '/changelog/tags/**', '/changelog/archive/**', '/changelog/page/**'],
           filename: 'sitemap.xml',
         },
       } satisfies Preset.Options,
@@ -140,12 +140,9 @@ const config: Config = {
         generateMarkdownFiles: true,
         // the reference pages are generated JSX; the OpenAPI file describes them better for an LLM
         ignoreFiles: ['api/**'],
-        includeBlog: true,
-        blogDir: 'changelog',
-        blogRouteBasePath: 'changelog',
         excludeImports: true,
         removeDuplicateHeadings: true,
-        includeOrder: ['getting-started/**', 'concepts/**', 'guides/**'],
+        includeOrder: ['index.mdx', 'getting-started/quick-start.mdx', 'getting-started/**', 'concepts/**', 'guides/**', 'llms.mdx'],
         rootContent: [
           'The ReplyNinja API is a REST API for managing ReplyNinja bots, AI agents, knowledge items and reminders.',
           `Base URL: https://api.replyninja.net/public-api/v1. Auth: "Authorization: Bearer <API key>" (keys start with replyninja_sk_live_).`,

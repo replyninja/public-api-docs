@@ -6,7 +6,7 @@ import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
 // It may not exist yet on a fresh clone, so load it only when it's there.
 const apiSidebarFile = path.join(__dirname, 'docs/api/sidebar.ts');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const apiItems = fs.existsSync(apiSidebarFile) ? require('./docs/api/sidebar.ts').default.apisidebar : [];
+const apiItems = fs.existsSync(apiSidebarFile) ? require('./docs/api/sidebar.ts').default : [];
 
 const sidebars: SidebarsConfig = {
   docs: [
