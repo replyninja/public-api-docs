@@ -82,7 +82,7 @@ const config: Config = {
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
           docItemComponent: '@theme/ApiItem',
-          editUrl: 'https://github.com/replyninja/public-api-docs/edit/main/',
+          editUrl: 'https://github.com/replyninja/public-api-docs/edit/master/',
           showLastUpdateTime: true,
         },
         blog: {

@@ -58,7 +58,7 @@ Hosted on Cloudflare Pages:
 | Environment | `NODE_VERSION=22` |
 | Custom domain | `docs.replyninja.net` |
 
-Every push to `main` deploys; pull requests get preview links.
+Every push to `master` deploys; pull requests get preview links.
 
 ## Style
 
