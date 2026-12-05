@@ -9,7 +9,7 @@ info:
 
     **Plans.** The API is available on the Professional and Company plans.
 
-    **Authentication.** Create a key in the dashboard (Integrations → ReplyNinja API) and send it in the
+    **Authentication.** Create a key in the dashboard (Developers → API Keys) and send it in the
     `Authorization` header: `Authorization: Bearer replyninja_sk_live_…`. Keys are shown once, so store them safely.
 
     **Permissions.** Each key has scopes. A write scope also allows reading the same resource.
@@ -657,7 +657,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: "replyninja_sk_live_ followed by 64 hex characters"
-      description: Create keys in the dashboard under Integrations → ReplyNinja API.
+      description: Create keys in the dashboard under Developers → API Keys.
 
   parameters:
     profileId:

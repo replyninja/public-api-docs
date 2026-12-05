@@ -5,7 +5,7 @@ import type * as OpenApiPlugin from 'docusaurus-plugin-openapi-docs';
 
 const SITE_URL = 'https://docs.replyninja.net';
 const MAIN_SITE = 'https://replyninja.net';
-const DASHBOARD_API_KEYS = 'https://bot.replyninja.net/integrations/api';
+const DASHBOARD_API_KEYS = 'https://bot.replyninja.net/developers/api-keys';
 const DESCRIPTION =
   'Developer documentation for the ReplyNinja API: manage bots, AI agents, knowledge and follow-up reminders on Facebook, Instagram and WhatsApp from your own systems.';
 
