@@ -236,10 +236,19 @@ const config: Config = {
       ],
       copyright: `© ${new Date().getFullYear()} ReplyNinja`,
     },
+    // code samples in the API reference: the languages our users write, curl first
+    languageTabs: [
+      {highlight: 'bash', language: 'curl', logoClass: 'curl'},
+      {highlight: 'javascript', language: 'nodejs', logoClass: 'nodejs'},
+      {highlight: 'python', language: 'python', logoClass: 'python'},
+      {highlight: 'php', language: 'php', logoClass: 'php'},
+      {highlight: 'go', language: 'go', logoClass: 'go'},
+      {highlight: 'java', language: 'java', logoClass: 'java', variant: 'unirest'},
+    ],
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.vsDark,
-      additionalLanguages: ['bash', 'json', 'python', 'php', 'go', 'yaml'],
+      additionalLanguages: ['bash', 'json', 'python', 'php', 'go', 'java', 'yaml'],
     },
   } satisfies Preset.ThemeConfig,
 };
