@@ -1,0 +1,25 @@
+---
+title: Versioning
+description: How the ReplyNinja API is versioned and which changes you can expect without a new version.
+---
+
+# Versioning
+
+All endpoints live under `/public-api/v1`.
+
+**Within v1 we may, without notice:**
+
+- add endpoints,
+- add fields to responses,
+- add optional fields to requests,
+- add error codes and enum values.
+
+Write your code to ignore fields it doesn’t know.
+
+**We won’t, within v1:**
+
+- remove or rename endpoints, fields or error codes,
+- change a field’s type,
+- make an optional request field required.
+
+Changes like those come in a new version, announced in the [changelog](/changelog/) well before the old one is retired.

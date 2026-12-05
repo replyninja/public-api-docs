@@ -1,0 +1,30 @@
+---
+title: Use with AI tools
+description: Give ChatGPT, Claude, Cursor and other AI coding tools the full ReplyNinja API documentation with llms.txt, Markdown pages and the OpenAPI spec.
+---
+
+# Use with AI tools
+
+These docs are published in formats AI assistants and coding tools read well, so they can write correct ReplyNinja
+API code for you.
+
+| File | Use it for |
+|---|---|
+| [`/llms.txt`](https://docs.replyninja.net/llms.txt) | A short index of every page, following the [llms.txt](https://llmstxt.org/) standard. |
+| [`/llms-full.txt`](https://docs.replyninja.net/llms-full.txt) | All guides and concepts in one Markdown file. Paste or attach it to give a model the full context. |
+| [`/openapi.yaml`](https://docs.replyninja.net/openapi.yaml) | The complete API reference: every endpoint, field, type, limit and error. |
+| Any page + `.md` | Each page as plain Markdown, e.g. [`/getting-started/authentication.md`](https://docs.replyninja.net/getting-started/authentication.md). |
+
+## Examples
+
+- **ChatGPT or Claude:** attach `llms-full.txt` and `openapi.yaml`, then ask *“Write a Python script that updates my
+  agent’s price list from this CSV.”*
+- **Cursor, Copilot or Claude Code:** add `https://docs.replyninja.net/llms-full.txt` as documentation context, or put
+  `openapi.yaml` in your project.
+- **Code generators:** generate a typed client from `openapi.yaml` with [OpenAPI Generator](https://openapi-generator.tech/)
+  or [openapi-typescript](https://openapi-ts.dev/).
+
+:::caution Never paste your API key into a chat
+AI tools don’t need your key to write code. Use a placeholder like `$REPLYNINJA_API_KEY` and keep the real key in your
+environment.
+:::

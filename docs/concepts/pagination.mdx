@@ -1,0 +1,33 @@
+---
+title: Pagination
+description: How paginated ReplyNinja API lists work, with the page query parameter and total counts.
+---
+
+# Pagination
+
+Lists that can grow, such as bots and AI agents, are paginated. Ask for a page with `?page=` (starting at 1):
+
+```bash
+curl "https://api.replyninja.net/public-api/v1/ai-agents?page=2" \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY"
+```
+
+The items are in `data.data`, with the totals beside them:
+
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "data": {
+    "total_count": 47,
+    "total_pages": 3,
+    "page_size": 20,
+    "page": 2,
+    "data": [{"id": "...", "name": "..."}]
+  }
+}
+```
+
+Pages hold up to 20 items. Keep requesting the next page until `page` equals `total_pages`.
+
+Short lists, such as profiles, an agent’s knowledge items (up to 10) and its reminders, come back in full as an array in `data`.

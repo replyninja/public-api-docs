@@ -1,0 +1,42 @@
+---
+title: Permissions
+description: ReplyNinja API key permissions (scopes) for profiles, bots and AI agents, with read and write access.
+---
+
+# Permissions
+
+Each key has permissions, called scopes. Give a key only what its system needs.
+
+| Scope | Allows |
+|---|---|
+| `profiles:read` | List your connected Facebook pages, Instagram accounts and WhatsApp numbers. |
+| `bots:read` | Read bots. |
+| `bots:write` | Create, update and delete bots. |
+| `ai_agents:read` | Read AI agents, their knowledge items and reminders. |
+| `ai_agents:write` | Manage AI agents, knowledge items and reminders, and choose which profile each agent replies on. |
+
+**Write includes read.** A key with `bots:write` can also list and read bots.
+
+`GET /me` needs no scope, so any valid key can check itself.
+
+## Missing permission
+
+A request without the scope it needs gets `403`:
+
+```json
+{
+  "success": false,
+  "message": "Forbidden",
+  "status_code": 403,
+  "data": {
+    "code": "insufficient_scope",
+    "message": "This API key doesn't have the \"bots:write\" permission. Add it to the key from the dashboard"
+  }
+}
+```
+
+You can change a key’s permissions in the dashboard at any time. The change applies to the key’s next request.
+
+## Each endpoint’s scope
+
+Every operation in the [API reference](/api/replyninja-api/) says which scope it needs in its description.

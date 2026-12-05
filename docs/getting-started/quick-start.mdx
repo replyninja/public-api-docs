@@ -1,0 +1,109 @@
+---
+title: Quick start
+description: Create a ReplyNinja API key and make your first API request in five minutes, with examples in curl, Node.js and Python.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Quick start
+
+This guide takes you from no key to your first successful request.
+
+## 1. Create an API key
+
+1. Sign in to the [ReplyNinja dashboard](https://bot.replyninja.net/) as the account owner.
+2. Open **Integrations → ReplyNinja API** and click **Create API key**.
+3. Give the key a name (for example *Store sync*), choose its [permissions](/concepts/permissions/) and how long it lasts.
+4. Copy the key. It starts with `replyninja_sk_live_` and **is shown only once**.
+
+:::caution Keep your key secret
+Anyone with your key can manage your bots and AI agents. Store it in an environment variable or a secret manager, and
+call the API from your server, never from a website or mobile app.
+:::
+
+## 2. Make your first request
+
+`GET /me` needs no permission and tells you the key works:
+
+<Tabs groupId="lang">
+<TabItem value="curl" label="curl">
+
+```bash
+export REPLYNINJA_API_KEY="replyninja_sk_live_..."
+
+curl https://api.replyninja.net/public-api/v1/me \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY"
+```
+
+</TabItem>
+<TabItem value="node" label="Node.js">
+
+```js
+const res = await fetch('https://api.replyninja.net/public-api/v1/me', {
+  headers: {Authorization: `Bearer ${process.env.REPLYNINJA_API_KEY}`},
+});
+const body = await res.json();
+console.log(body.data);
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+import os, requests
+
+r = requests.get(
+    "https://api.replyninja.net/public-api/v1/me",
+    headers={"Authorization": f"Bearer {os.environ['REPLYNINJA_API_KEY']}"},
+)
+print(r.json()["data"])
+```
+
+</TabItem>
+</Tabs>
+
+You get the key, its permissions and your plan:
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "status_code": 200,
+  "data": {
+    "id": "9b1d7c2e-...",
+    "name": "Store sync",
+    "org_id": "f548...",
+    "permissions": ["profiles:read", "bots:write", "ai_agents:write"],
+    "expires_at": "2027-12-05T17:42:00Z",
+    "plan_code": "ninja-pro-monthly-v2"
+  }
+}
+```
+
+## 3. List your profiles
+
+Bots belong to a profile (a Facebook page, Instagram account or WhatsApp number), so most integrations start by
+getting the profile ids. This needs the `profiles:read` permission.
+
+```bash
+curl https://api.replyninja.net/public-api/v1/profiles \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY"
+```
+
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "data": [
+    {"id": "e9dc...", "platform_id": "FB", "name": "Ninja Store", "ai_agent_id": ""},
+    {"id": "4b7a...", "platform_id": "WA", "name": "+20 100 000 0000", "ai_agent_id": "5b0f..."}
+  ]
+}
+```
+
+## Next steps
+
+- Learn how [responses and errors](/concepts/responses/) are shaped, so your code can handle both.
+- Follow a guide: [keep your AI agent’s knowledge in sync with your store](/guides/sync-knowledge-from-your-store/).
+- Browse every endpoint in the [API reference](/api/replyninja-api/).

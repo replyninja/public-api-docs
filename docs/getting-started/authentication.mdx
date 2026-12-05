@@ -1,0 +1,55 @@
+---
+title: Authentication
+description: How ReplyNinja API keys work, how to send them, how long they last, and how to disable, rotate or delete them.
+---
+
+# Authentication
+
+Every request needs an API key in the `Authorization` header:
+
+```http
+Authorization: Bearer replyninja_sk_live_4f0c...
+```
+
+Requests without a valid key get `401` with the code `invalid_api_key`.
+
+## Creating keys
+
+Only the account **owner** can manage keys, in the dashboard under **Integrations → ReplyNinja API**. For each key you choose:
+
+- **A name**, so you know which system uses it.
+- **Permissions**: read or read & write for profiles, bots and AI agents. See [Permissions](/concepts/permissions/).
+- **How long it lasts**: 30, 90, 180 or 365 days (default 365).
+
+An account can have up to **10 active keys**. Give each system its own key, so you can turn one off without touching the others.
+
+:::info Shown once
+We store only a one-way hash of each key, so we can’t show it again. If you lose a key, delete it and create a new one.
+:::
+
+## Where to keep keys
+
+- Keep keys in environment variables or a secret manager, never in source code or a git repository.
+- Call the API from your server. Never put a key in a website, browser extension or mobile app, where anyone can read it.
+- If a key may have leaked, **disable or delete it** in the dashboard. It stops working on the very next request.
+
+## Key states
+
+| State | What happens | Error code |
+|---|---|---|
+| Enabled | Requests work. | — |
+| Disabled | Requests are refused until you enable the key again. Use this to pause a system. | `api_key_disabled` |
+| Expired | The key passed its expiry date. Create a new one. | `api_key_expired` |
+| Deleted | The key is gone for good. | `invalid_api_key` |
+
+## Rotating a key
+
+1. Create a new key with the same permissions.
+2. Deploy it to your system.
+3. Check the old key’s **Last used** time in the dashboard stops changing, then delete it.
+
+## Calling from browsers
+
+The API allows requests from any origin (CORS `*`) and never uses cookies, so tools like the
+[API reference](/api/replyninja-api/) “Send API request” panel work in the browser. That doesn’t make it safe to ship a
+key inside a public web page: anyone who opens the page can read it.

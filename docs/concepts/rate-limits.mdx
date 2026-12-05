@@ -1,0 +1,55 @@
+---
+title: Rate limits
+description: ReplyNinja API rate limits per key and per account, the rate limit headers, and how to handle 429 responses.
+---
+
+# Rate limits
+
+| Limit | Value |
+|---|---|
+| Requests per key | 60 a minute |
+| Requests per account, across all its keys | 120 a minute |
+| Writes (`POST`, `PUT`, `DELETE`) per account | 30 a minute |
+| Request body | 1 MB |
+| Active keys per account | 10 |
+
+Limits use fixed one-minute windows. Extra keys don’t raise the account limit.
+
+## Headers
+
+Every response carries the state of the per-key limit:
+
+| Header | Meaning |
+|---|---|
+| `X-RateLimit-Limit` | Requests allowed per minute for this key. |
+| `X-RateLimit-Remaining` | Requests left in the current minute. |
+| `X-RateLimit-Reset` | Unix time when the current minute ends. |
+
+Over a limit you get `429` with the code `rate_limited` and a `Retry-After` header in seconds:
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 23
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 0
+X-RateLimit-Reset: 1796485380
+```
+
+## Handling 429
+
+```js
+async function call(url, options, tries = 3) {
+  const res = await fetch(url, options);
+  if (res.status === 429 && tries > 0) {
+    const wait = Number(res.headers.get('Retry-After') || 1);
+    await new Promise(r => setTimeout(r, wait * 1000));
+    return call(url, options, tries - 1);
+  }
+  return res;
+}
+```
+
+## Invalid keys
+
+Sending many invalid keys from the same IP address blocks that IP for 10 minutes, even for valid keys. If you see
+`rate_limited` on every request, check that your key is correct.

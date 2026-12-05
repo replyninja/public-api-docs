@@ -1,0 +1,48 @@
+---
+title: Follow up with customers who stop replying
+sidebar_label: Follow-up reminders
+description: Use ReplyNinja AI agent reminders to follow up automatically with customers who go quiet, and pause them from your own systems.
+---
+
+# Follow up with customers who stop replying
+
+A **reminder** makes your AI agent send a follow-up when a customer stops replying, from 3 minutes to 23.5 hours later.
+Customers who were about to order often just got busy; one friendly nudge brings many of them back.
+
+**You need:** a key with `ai_agents:write` and your agent’s id.
+
+## Add reminders
+
+```bash
+curl -X POST https://api.replyninja.net/public-api/v1/ai-agents/$AGENT_ID/reminders \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"delay_minutes": 60, "instructions": "Ask if they still want to complete their order and offer help with sizes."}'
+```
+
+| Field | Rules |
+|---|---|
+| `delay_minutes` | 3 to 1410 (23.5 hours). Meta only lets businesses message a customer within 24 hours of their last message, so later follow-ups wouldn’t be delivered. |
+| `instructions` | Up to 500 characters: what the follow-up should say or ask. |
+| `is_active` | Optional, `true` by default. |
+
+A common setup is two reminders: a soft one after an hour, and a last one after about 20 hours.
+
+## Pause and resume
+
+Updating a reminder changes only the fields you send, so pausing one is a single call. Useful during holidays, sales
+or when your stock runs out:
+
+```bash
+curl -X PUT https://api.replyninja.net/public-api/v1/ai-agents/$AGENT_ID/reminders/$REMINDER_ID \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"is_active": false}'
+```
+
+Send `{"is_active": true}` to resume.
+
+## List and delete
+
+- `GET /ai-agents/{agentId}/reminders` lists an agent’s reminders.
+- `DELETE /ai-agents/{agentId}/reminders/{reminderId}` deletes one and cancels its pending follow-ups.

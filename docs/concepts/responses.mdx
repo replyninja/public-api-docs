@@ -1,0 +1,52 @@
+---
+title: Responses
+description: The response envelope every ReplyNinja API request returns, on success and on error.
+---
+
+# Responses
+
+Every response, successful or not, has the same JSON shape:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `success` | boolean | `true` for 2xx responses. |
+| `message` | string | The HTTP status text, e.g. `OK`, `Created Successfully`, `Forbidden`. |
+| `status_code` | integer | The HTTP status code, repeated for convenience. |
+| `data` | any | The result on success, or an [error object](/concepts/errors/) on failure. |
+
+## Success
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "status_code": 200,
+  "data": {"id": "5b0f...", "name": "Store assistant", "is_enabled": true}
+}
+```
+
+Creating something returns `201` with the new object in `data`. Deleting returns `200` with `data: null`.
+Lists that can grow are [paginated](/concepts/pagination/).
+
+## Errors
+
+```json
+{
+  "success": false,
+  "message": "Unprocessable Entity",
+  "status_code": 422,
+  "data": {
+    "code": "validation_failed",
+    "message": "Some fields are invalid",
+    "fields": {"name": "required"}
+  }
+}
+```
+
+Check `success` (or the HTTP status), then branch on `data.code`. See [Errors](/concepts/errors/) for every code.
+
+## Times and ids
+
+- Ids are UUIDs.
+- Times are RFC 3339 strings, e.g. `2026-12-05T17:42:00Z`.
+- Fields that don’t apply are returned empty (`""`, `false`, `[]`) rather than left out, unless the reference says otherwise.

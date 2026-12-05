@@ -1,0 +1,93 @@
+---
+title: Set up the same bots on every profile
+sidebar_label: Same bots on every profile
+description: Agencies and multi-brand businesses can create the same ReplyNinja message and comment bots on every Facebook page, Instagram account and WhatsApp number with the API.
+---
+
+# Set up the same bots on every profile
+
+If you run several pages or numbers, the same bots usually belong on all of them: a price-question bot, a
+“where is my order” bot, a comment bot for your ads. This guide creates them on every profile in one run.
+
+**You need:** a key with `profiles:read` and `bots:write`.
+
+## 1. List the profiles
+
+```js
+const api = 'https://api.replyninja.net/public-api/v1';
+const headers = {
+  Authorization: `Bearer ${process.env.REPLYNINJA_API_KEY}`,
+  'Content-Type': 'application/json',
+};
+
+const {data: profiles} = await (await fetch(`${api}/profiles`, {headers})).json();
+```
+
+Each profile has a `platform_id`: `FB` (Facebook page), `IG` (Instagram account) or `WA` (WhatsApp number).
+
+## 2. Describe your bots once
+
+```js
+const messageBot = {
+  name: 'Price question',
+  specific_words: ['price', 'how much', 'بكام', 'السعر'],
+  send_message: true,
+  messages: [{body: 'Our prices start at 299 EGP. Want the full list?'}],
+  ban_user: false,
+  add_to_contacts: true,
+  remove_from_contacts: false,
+  is_active: true,
+};
+
+const commentBot = {
+  name: 'Price in comments',
+  specific_words: ['price', 'بكام'],
+  send_private_reply: true,
+  private_replies: [{body: 'Hi! We sent you the prices in a private message.'}],
+  reply_on_private_reply_failure: false,
+  send_reply: true,
+  replies: [{body: 'Check your messages 📩', alt_responses: ['Sent you a message!', 'Check your inbox 👀']}],
+  hide_comment: false,
+  delete_comment: false,
+  ban_user: false,
+  add_to_contacts: true,
+  remove_from_contacts: false,
+  is_active: true,
+  link_to_all_posts: true,
+  link_to_all_posts_except_posts_with_bots: false,
+};
+```
+
+## 3. Create them on every profile
+
+Message bots work on every platform; comment bots only on Facebook and Instagram.
+
+```js
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+for (const profile of profiles) {
+  const jobs = [['message', messageBot]];
+  if (profile.platform_id === 'FB' || profile.platform_id === 'IG') jobs.push(['comment', commentBot]);
+
+  for (const [kind, bot] of jobs) {
+    const res = await fetch(`${api}/profiles/${profile.id}/bots/${kind}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(bot),
+    });
+    const body = await res.json();
+    console.log(profile.name, kind, body.success ? body.data.id : body.data.code);
+    await sleep(2100); // stay under 30 writes a minute
+  }
+}
+```
+
+:::tip Rate limits
+An account can make 30 writes a minute. Pausing about two seconds between writes keeps a big run under the limit. See
+[Rate limits](/concepts/rate-limits/).
+:::
+
+## Updating later
+
+Updating a bot replaces it, so send the whole bot, as when creating it:
+`PUT /profiles/{profileId}/bots/message/{botId}`. Store the bot ids you get back, or find them with `GET /profiles/{profileId}/bots`.
