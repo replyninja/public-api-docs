@@ -10,16 +10,16 @@ API code for you.
 
 | File | Use it for |
 |---|---|
-| [`/llms.txt`](https://docs.replyninja.net/llms.txt) | A short index of every page, following the [llms.txt](https://llmstxt.org/) standard. |
-| [`/llms-full.txt`](https://docs.replyninja.net/llms-full.txt) | All docs pages in one Markdown file. Paste or attach it to give a model the full context. |
-| [`/openapi.yaml`](https://docs.replyninja.net/openapi.yaml) | The complete API reference: every endpoint, field, type, limit and error. |
-| Any page + `.md` | Each page as plain Markdown, e.g. [`/getting-started/authentication.md`](https://docs.replyninja.net/getting-started/authentication.md). |
+| [`/llms.txt`](https://public-api-docs.replyninja.net/llms.txt) | A short index of every page, following the [llms.txt](https://llmstxt.org/) standard. |
+| [`/llms-full.txt`](https://public-api-docs.replyninja.net/llms-full.txt) | All docs pages in one Markdown file. Paste or attach it to give a model the full context. |
+| [`/openapi.yaml`](https://public-api-docs.replyninja.net/openapi.yaml) | The complete API reference: every endpoint, field, type, limit and error. |
+| Any page + `.md` | Each page as plain Markdown, e.g. [`/getting-started/authentication.md`](https://public-api-docs.replyninja.net/getting-started/authentication.md). |
 
 ## Examples
 
 - **ChatGPT or Claude:** attach `llms-full.txt` and `openapi.yaml`, then ask *“Write a Python script that updates my
   agent’s knowledge from this CSV of our services.”*
-- **Cursor, Copilot or Claude Code:** add `https://docs.replyninja.net/llms-full.txt` as documentation context, or put
+- **Cursor, Copilot or Claude Code:** add `https://public-api-docs.replyninja.net/llms-full.txt` as documentation context, or put
   `openapi.yaml` in your project.
 - **Code generators:** generate a typed client from `openapi.yaml` with [OpenAPI Generator](https://openapi-generator.tech/)
   or [openapi-typescript](https://openapi-ts.dev/).

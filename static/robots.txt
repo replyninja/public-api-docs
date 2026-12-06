@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://docs.replyninja.net/sitemap.xml
+Sitemap: https://public-api-docs.replyninja.net/sitemap.xml

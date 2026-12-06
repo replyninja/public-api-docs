@@ -29,7 +29,7 @@ info:
     `X-RateLimit-Reset`; a `429` also carries `Retry-After` (seconds). Request bodies are limited to 1 MB.
   contact:
     name: ReplyNinja support
-    url: https://docs.replyninja.net/
+    url: https://public-api-docs.replyninja.net/
 servers:
   - url: https://api.replyninja.net/public-api/v1
 security:

@@ -1,6 +1,6 @@
 # ReplyNinja API docs
 
-Source of [docs.replyninja.net](https://docs.replyninja.net), the developer documentation for the
+Source of [public-api-docs.replyninja.net](https://public-api-docs.replyninja.net), the developer documentation for the
 [ReplyNinja](https://replyninja.net) public API. Built with [Docusaurus](https://docusaurus.io).
 
 Found a mistake? [Open an issue](https://github.com/replyninja/public-api-docs/issues) or use the
@@ -59,7 +59,7 @@ Hosted on Cloudflare Pages:
 | Build command | `npm run build` |
 | Output directory | `build` |
 | Environment | `NODE_VERSION=22` |
-| Custom domain | `docs.replyninja.net` |
+| Custom domain | `public-api-docs.replyninja.net` |
 
 Every push to `master` deploys; pull requests get preview links.
 

@@ -55,5 +55,5 @@
   "engines": {
     "node": ">=20.0"
   },
-  "description": "Developer documentation for the ReplyNinja API (docs.replyninja.net)."
+  "description": "Developer documentation for the ReplyNinja API (public-api-docs.replyninja.net)."
 }

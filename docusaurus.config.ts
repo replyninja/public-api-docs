@@ -3,7 +3,7 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import type * as OpenApiPlugin from 'docusaurus-plugin-openapi-docs';
 
-const SITE_URL = 'https://docs.replyninja.net';
+const SITE_URL = 'https://public-api-docs.replyninja.net';
 const MAIN_SITE = 'https://replyninja.net';
 const DASHBOARD_API_KEYS = 'https://bot.replyninja.net/developers/api-keys';
 const DESCRIPTION =
