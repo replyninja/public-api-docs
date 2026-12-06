@@ -203,7 +203,6 @@ const config: Config = {
       sidebar: {hideable: true, autoCollapseCategories: true},
     },
     navbar: {
-      title: 'Docs',
       logo: {
         alt: 'ReplyNinja',
         src: 'img/logo.png',
