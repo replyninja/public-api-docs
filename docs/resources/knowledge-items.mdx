@@ -1,21 +1,25 @@
 ---
 title: Knowledge items
 sidebar_position: 5
-description: Knowledge items are what an AI agent knows about your business, or content it sends to customers. Keep them up to date from your own systems.
+description: Knowledge items are what an AI agent knows about your business, as text or files, or files it sends to customers. Keep them up to date from your own systems.
 ---
 
 # Knowledge items
 
 A **knowledge item** belongs to one [AI agent](/resources/ai-agents/). It is either:
 
-- **`train`**: something the agent knows, such as your services, prices, opening hours, FAQs or policies, or
-- **`send`**: content the agent sends to a customer when `send_trigger` matches, for example a price list when someone
-  asks for prices.
+- **`train`**: something the agent knows, such as your services, prices, opening hours, FAQs or policies. Write it as
+  `content` text, or attach one file (a PDF, a spreadsheet as CSV, an image…) for the agent to read.
+- **`send`**: up to 5 files the agent sends to a customer when `send_trigger` matches, for example a price list when
+  someone asks for prices.
+
+Files are uploaded first as [attachments](/resources/attachments/), then passed by id in `attachment_ids`.
 
 Keeping knowledge in a few focused items (one for services, one for hours, one for policies) makes it easy to update
 each one from the system where it changes.
 
-**Permissions:** `ai_agents:read` to list items, `ai_agents:write` to add, update and delete them.
+**Permissions:** `ai_agents:read` to list items, `ai_agents:write` to add, update and delete them. Uploading the files
+needs `attachments:write`.
 
 ## The knowledge item object
 
@@ -24,10 +28,11 @@ each one from the system where it changes.
 | `id` | uuid | |
 | `ai_agent_id` | uuid | The agent it belongs to. |
 | `mode` | `train` · `send` | Set when creating; it can’t change later. |
-| `content` | string | Text, up to 50,000 characters. |
-| `send_trigger` | string | `send` items: when to send it. Up to 500 characters. |
-| `status`, `error` | string | Processing status, and the reason if it failed. |
-| `attachments` | object[] | Files added in the dashboard. |
+| `content` | string | `train` items: the text the agent learns, up to 50,000 characters. For a file, the text read from it. |
+| `send_trigger` | string | `send` items: when to send the files. Up to 500 characters. |
+| `attachments` | object[] | The item’s [attachments](/resources/attachments/). |
+| `status` | `processing` · `ready` · `failed` | A train file is `processing` while it is read. |
+| `error` | string | Why reading the file failed, when `status` is `failed`. |
 | `created_at`, `updated_at` | date-time | |
 
 ## Endpoints
@@ -39,7 +44,9 @@ each one from the system where it changes.
 | `PUT` | `/ai-agents/{agentId}/knowledge-items/{itemId}` | `ai_agents:write` | [Update a knowledge item](/api/update-knowledge-item/) |
 | `DELETE` | `/ai-agents/{agentId}/knowledge-items/{itemId}` | `ai_agents:write` | [Delete a knowledge item](/api/delete-knowledge-item/) |
 
-## Example
+## Examples
+
+Update what the agent knows from text:
 
 ```bash
 curl -X PUT https://api.replyninja.net/public-api/v1/ai-agents/$AGENT_ID/knowledge-items/$ITEM_ID \
@@ -48,11 +55,30 @@ curl -X PUT https://api.replyninja.net/public-api/v1/ai-agents/$AGENT_ID/knowled
   -d '{"content": "Opening hours: Sunday to Thursday, 9 am to 6 pm. Closed on public holidays."}'
 ```
 
-The agent uses the new content in its next replies.
+Send your price list when customers ask for prices:
+
+```bash
+# 1. upload the file
+curl -X POST https://api.replyninja.net/public-api/v1/attachments \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
+  -F "file=@price-list.pdf"
+
+# 2. add a send item with its id
+curl -X POST https://api.replyninja.net/public-api/v1/ai-agents/$AGENT_ID/knowledge-items \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"mode": "send", "send_trigger": "When the customer asks for prices", "attachment_ids": ["'$ATTACHMENT_ID'"]}'
+```
+
+The agent uses the change in its next replies.
 
 ## Good to know
 
-- Limits: 10 items per agent, 50,000 characters per item and 200,000 per agent.
-- Through the API, content is text. Files are added in the dashboard, and updating an item keeps its files.
+- Limits: 10 items per agent, 50,000 characters per item and 200,000 per agent, files up to 4 MB.
+- A train item takes text or one file; a send item takes 1 to 5 files.
+- Train files the agent can read: pdf, txt, csv, md, json, xml, jpg, jpeg, png, webp, heic and heif. Reading happens
+  in the background; list the items until its `status` is `ready`. An account can have 60 train
+  files read an hour, and reading needs AI replies left on the plan.
+- On update, leave `attachment_ids` out to keep the item’s files, or send a new list to replace them.
 - Anything edited by hand in the dashboard is replaced the next time your system updates the same item, so keep
   hand-written knowledge in items your system doesn’t touch.

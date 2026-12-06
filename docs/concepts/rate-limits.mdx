@@ -10,7 +10,8 @@ description: ReplyNinja API rate limits per key and per account, the rate limit 
 | Requests per key | 60 a minute |
 | Requests per account, across all its keys | 120 a minute |
 | Writes (`POST`, `PUT`, `DELETE`) per account | 30 a minute |
-| Request body | 1 MB |
+| Request body | 1 MB (file uploads: 4 MB) |
+| File uploads per account | 100 files and 200 MB a day, see [Attachments](/resources/attachments/#limits) |
 | Active keys per account | 10 |
 
 Limits use fixed one-minute windows. Extra keys don’t raise the account limit.

@@ -20,13 +20,15 @@ info:
     | `profiles:read` | List your connected pages and WhatsApp numbers |
     | `bots:read` / `bots:write` | Read / manage comment and message bots |
     | `ai_agents:read` / `ai_agents:write` | Read / manage AI agents, their knowledge items and reminders, and which account each agent replies on |
+    | `attachments:read` / `attachments:write` | Read / upload files to use in other resources, such as knowledge items |
 
     **Responses.** Every response has the same envelope: `success`, `message`, `status_code` and `data`.
     On errors `data` is an `Error` object with a stable `code` your code can branch on.
 
     **Rate limits.** 60 requests a minute per key, 120 a minute per account across all its keys, and 30 writes
     (POST, PUT, DELETE) a minute per account. Responses carry `X-RateLimit-Limit`, `X-RateLimit-Remaining` and
-    `X-RateLimit-Reset`; a `429` also carries `Retry-After` (seconds). Request bodies are limited to 1 MB.
+    `X-RateLimit-Reset`; a `429` also carries `Retry-After` (seconds). Request bodies are limited to 1 MB, and file
+    uploads to 4 MB.
   contact:
     name: ReplyNinja support
     url: https://public-api-docs.replyninja.net/
@@ -42,9 +44,11 @@ tags:
     description: Comment bots (Facebook and Instagram) and message bots (all platforms) of one profile.
   - name: AI agents
   - name: Knowledge items
-    description: What an AI agent knows (`train`) or sends (`send`). Text only in v1.
+    description: What an AI agent knows (`train`) or sends (`send`), as text or files.
   - name: Reminders
     description: Follow-up messages an AI agent sends when a contact stops replying.
+  - name: Attachments
+    description: Files you upload once and use in other resources by id, such as knowledge items.
 
 paths:
   /me:
@@ -466,9 +470,11 @@ paths:
       tags: [Knowledge items]
       summary: Add a knowledge item
       description: |
-        `train` items teach the agent (FAQs, services, opening hours, policies). `send` items are sent to the contact when
-        `send_trigger` matches. Limits: 10 items per agent, 50,000 characters per item, 200,000 per agent.
-        Scope: `ai_agents:write`.
+        `train` items teach the agent (FAQs, services, opening hours, policies) from `content` text or one file.
+        `send` items are files (up to 5) sent to the contact when `send_trigger` matches. Upload files first with
+        `POST /attachments` and pass their ids in `attachment_ids`. A train file is read in the background: the item
+        is `processing` until its text is ready. Limits: 10 items per agent, 50,000 characters per item, 200,000 per
+        agent, 60 train files read per hour per account. Scope: `ai_agents:write`.
       operationId: createKnowledgeItem
       parameters:
         - $ref: "#/components/parameters/agentId"
@@ -477,9 +483,18 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/KnowledgeItemInput" }
-            example:
-              mode: train
-              content: "Opening hours: Sunday to Thursday, 9 am to 6 pm. Book appointments by phone or in this chat."
+            examples:
+              text:
+                summary: Train on text
+                value:
+                  mode: train
+                  content: "Opening hours: Sunday to Thursday, 9 am to 6 pm. Book appointments by phone or in this chat."
+              send:
+                summary: Send a file
+                value:
+                  mode: send
+                  send_trigger: When the customer asks for prices or the price list
+                  attachment_ids: ["8c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"]
       responses:
         "201":
           description: Created
@@ -501,7 +516,7 @@ paths:
     put:
       tags: [Knowledge items]
       summary: Update a knowledge item
-      description: "An item's `mode` can't change; add a new item instead. Files already on the item are kept. Scope: `ai_agents:write`."
+      description: "An item's `mode` can't change; add a new item instead. Leave `attachment_ids` out to keep the item's files, or send a new list to replace them. Scope: `ai_agents:write`."
       operationId: updateKnowledgeItem
       parameters:
         - $ref: "#/components/parameters/agentId"
@@ -652,6 +667,71 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
+  /attachments:
+    post:
+      tags: [Attachments]
+      summary: Upload an attachment
+      description: |
+        Uploads one file as `multipart/form-data` in a field named `file`, and returns it with an `id` to use in other
+        resources, such as a knowledge item's `attachment_ids`.
+
+        Limits, to keep uploads for use in ReplyNinja only:
+        - 4 MB per file;
+        - types: jpg, jpeg, png, webp, heic, heif, pdf, mp4, mp3, ogg, doc, docx, xls, xlsx, ppt, pptx, txt, csv, md,
+          json and xml. The content must match the extension;
+        - 100 files and 200 MB per account per day (UTC);
+        - at most 20 files uploaded in the last 24 hours that aren't used anywhere yet.
+
+        Scope: `attachments:write`.
+      operationId: createAttachment
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: "The file, at most 4 MB." }
+      responses:
+        "201":
+          description: Uploaded
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/Attachment" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "413": { $ref: "#/components/responses/RequestTooLarge" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /attachments/{attachmentId}:
+    get:
+      tags: [Attachments]
+      summary: Get an attachment
+      description: "Scope: `attachments:read`."
+      operationId: getAttachment
+      parameters:
+        - $ref: "#/components/parameters/attachmentId"
+      responses:
+        "200":
+          description: The attachment
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/Attachment" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
 components:
   securitySchemes:
     apiKey:
@@ -679,6 +759,11 @@ components:
       schema: { type: string, format: uuid }
     itemId:
       name: itemId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    attachmentId:
+      name: attachmentId
       in: path
       required: true
       schema: { type: string, format: uuid }
@@ -771,6 +856,11 @@ components:
             message: Unprocessable Entity
             status_code: 422
             data: { code: validation_failed, message: Some fields are invalid, fields: { name: required } }
+    RequestTooLarge:
+      description: "`request_too_large`: the body or file is over the limit."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
     RateLimited:
       description: "`rate_limited`. Wait `Retry-After` seconds."
       headers:
@@ -990,8 +1080,14 @@ components:
       required: [mode]
       properties:
         mode: { type: string, enum: [train, send], description: Required when creating; can't change later. }
-        content: { type: string, maxLength: 50000 }
-        send_trigger: { type: string, maxLength: 500, description: "For `send` items: when to send it." }
+        content: { type: string, maxLength: 50000, description: "For `train` items: the text to learn. Leave it empty when you attach a file." }
+        send_trigger: { type: string, maxLength: 500, description: "For `send` items: when to send the files." }
+        attachment_ids:
+          type: array
+          maxItems: 5
+          items: { type: string, format: uuid }
+          description: "Ids from `POST /attachments`. One file for a `train` item, 1 to 5 for a `send` item. On update, leave it out to keep the current files."
+
     KnowledgeItem:
       type: object
       properties:
@@ -1000,11 +1096,20 @@ components:
         mode: { type: string, enum: [train, send] }
         content: { type: string }
         send_trigger: { type: string }
-        status: { type: string }
-        error: { type: string }
-        attachments: { type: array, items: { type: object, additionalProperties: true }, description: Files added in the dashboard. }
+        status: { type: string, enum: [processing, ready, failed], description: "A train file is `processing` until its text is read." }
+        error: { type: string, description: "Why reading a train file failed, when `status` is `failed`." }
+        attachments: { type: array, items: { $ref: "#/components/schemas/Attachment" }, description: The item's files. }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+    Attachment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, examples: [price-list.pdf] }
+        size: { type: integer, description: Bytes. }
+        mime_type: { type: string, examples: [application/pdf] }
+        extension: { type: string, examples: [.pdf] }
+        url: { type: string, format: uri, description: Where the file can be downloaded. }
     Reminder:
       type: object
       properties:
