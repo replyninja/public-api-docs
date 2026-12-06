@@ -1,0 +1,49 @@
+---
+slug: /introduction/
+title: Introduction
+description: The ReplyNinja API lets your own systems work with your ReplyNinja account over a simple REST API, for any business on Facebook, Instagram and WhatsApp.
+keywords: [ReplyNinja API, REST API, ReplyNinja developers, WhatsApp API, Instagram API, Messenger API]
+---
+
+# ReplyNinja API
+
+The ReplyNinja API connects your own systems to your ReplyNinja account. Your website, CRM, booking system, internal
+tools or automation platform can read and change what happens in ReplyNinja directly, without anyone opening the
+dashboard. It works for any business that talks to customers on Facebook, Instagram or WhatsApp.
+
+```bash
+curl https://api.replyninja.net/public-api/v1/me \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY"
+```
+
+<div className="rn-cards">
+  <a className="rn-card" href="/getting-started/quick-start/">
+    <strong>Quick start</strong>
+    <span>Create a key and make your first request in five minutes.</span>
+  </a>
+  <a className="rn-card" href="/resources/">
+    <strong>Resources</strong>
+    <span>Everything the API can work with today, one page per resource.</span>
+  </a>
+  <a className="rn-card" href="/getting-started/authentication/">
+    <strong>Authentication</strong>
+    <span>API keys, where to keep them and how to rotate them.</span>
+  </a>
+  <a className="rn-card" href="/api/replyninja-api/">
+    <strong>API reference</strong>
+    <span>Every endpoint, field and response, generated from our OpenAPI spec.</span>
+  </a>
+</div>
+
+## What you can do
+
+The API is organized into **resources**, each with its own permissions and endpoints. See [Resources](/resources/)
+for everything available today. We keep adding more of ReplyNinja to the API; new resources and fields are listed in
+the [changelog](/changelog/).
+
+## Before you start
+
+- The API is available on the **Professional** and **Company** plans. See [Plans](/getting-started/plans/).
+- Every request is authenticated with an API key you create in the dashboard. See [Authentication](/getting-started/authentication/).
+- The whole API is described in an [OpenAPI 3.1 spec](https://docs.replyninja.net/openapi.yaml) you can import into
+  Postman or Insomnia, or use with code generators and AI tools. See [Use with AI tools](/llms/).

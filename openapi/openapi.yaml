@@ -2,10 +2,11 @@ openapi: 3.1.0
 info:
   title: ReplyNinja API
   version: "1.0.0"
-  summary: Manage ReplyNinja bots, AI agents and their knowledge from your own systems.
+  summary: Connect your own systems to your ReplyNinja account.
   termsOfService: https://replyninja.net/terms-and-conditions/
   description: |
-    The ReplyNinja API lets your own systems manage the bots and AI agents of your ReplyNinja account.
+    The ReplyNinja API lets your own systems work with your ReplyNinja account. The resources it covers are grouped
+    by tag below; new resources and fields are added over time without a new version.
 
     **Plans.** The API is available on the Professional and Company plans.
 

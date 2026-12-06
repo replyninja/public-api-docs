@@ -1,0 +1,58 @@
+---
+title: Knowledge items
+sidebar_position: 5
+description: Knowledge items are what an AI agent knows about your business, or content it sends to customers. Keep them up to date from your own systems.
+---
+
+# Knowledge items
+
+A **knowledge item** belongs to one [AI agent](/resources/ai-agents/). It is either:
+
+- **`train`**: something the agent knows, such as your services, prices, opening hours, FAQs or policies, or
+- **`send`**: content the agent sends to a customer when `send_trigger` matches, for example a price list when someone
+  asks for prices.
+
+Keeping knowledge in a few focused items (one for services, one for hours, one for policies) makes it easy to update
+each one from the system where it changes.
+
+**Permissions:** `ai_agents:read` to list items, `ai_agents:write` to add, update and delete them.
+
+## The knowledge item object
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | uuid | |
+| `ai_agent_id` | uuid | The agent it belongs to. |
+| `mode` | `train` · `send` | Set when creating; it can’t change later. |
+| `content` | string | Text, up to 50,000 characters. |
+| `send_trigger` | string | `send` items: when to send it. Up to 500 characters. |
+| `status`, `error` | string | Processing status, and the reason if it failed. |
+| `attachments` | object[] | Files added in the dashboard. |
+| `created_at`, `updated_at` | date-time | |
+
+## Endpoints
+
+| Method | Path | Permission | |
+|---|---|---|---|
+| `GET` | `/ai-agents/{agentId}/knowledge-items` | `ai_agents:read` | [List knowledge items](/api/list-knowledge-items/) |
+| `POST` | `/ai-agents/{agentId}/knowledge-items` | `ai_agents:write` | [Add a knowledge item](/api/create-knowledge-item/) |
+| `PUT` | `/ai-agents/{agentId}/knowledge-items/{itemId}` | `ai_agents:write` | [Update a knowledge item](/api/update-knowledge-item/) |
+| `DELETE` | `/ai-agents/{agentId}/knowledge-items/{itemId}` | `ai_agents:write` | [Delete a knowledge item](/api/delete-knowledge-item/) |
+
+## Example
+
+```bash
+curl -X PUT https://api.replyninja.net/public-api/v1/ai-agents/$AGENT_ID/knowledge-items/$ITEM_ID \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Opening hours: Sunday to Thursday, 9 am to 6 pm. Closed on public holidays."}'
+```
+
+The agent uses the new content in its next replies.
+
+## Good to know
+
+- Limits: 10 items per agent, 50,000 characters per item and 200,000 per agent.
+- Through the API, content is text. Files are added in the dashboard, and updating an item keeps its files.
+- Anything edited by hand in the dashboard is replaced the next time your system updates the same item, so keep
+  hand-written knowledge in items your system doesn’t touch.

@@ -7,11 +7,11 @@ const SITE_URL = 'https://docs.replyninja.net';
 const MAIN_SITE = 'https://replyninja.net';
 const DASHBOARD_API_KEYS = 'https://bot.replyninja.net/developers/api-keys';
 const DESCRIPTION =
-  'Developer documentation for the ReplyNinja API: manage bots, AI agents, knowledge and follow-up reminders on Facebook, Instagram and WhatsApp from your own systems.';
+  'Developer documentation for the ReplyNinja API: connect your website, CRM, booking system or any tool to your ReplyNinja account on Facebook, Instagram and WhatsApp.';
 
 const config: Config = {
   title: 'ReplyNinja API Docs',
-  tagline: 'Manage bots and AI agents from your own systems',
+  tagline: 'Connect your own systems to ReplyNinja',
   favicon: 'img/favicon.png',
 
   url: SITE_URL,
@@ -84,6 +84,8 @@ const config: Config = {
           docItemComponent: '@theme/ApiItem',
           editUrl: 'https://github.com/replyninja/public-api-docs/edit/master/',
           showLastUpdateTime: true,
+          // guides are hidden for now; their files stay in docs/guides/ (the first four are Docusaurus' defaults)
+          exclude: ['**/_*.{js,jsx,ts,tsx,md,mdx}', '**/_*/**', '**/*.test.{js,jsx,ts,tsx}', '**/__tests__/**', 'guides/**'],
         },
         blog: {
           path: 'changelog',
@@ -111,6 +113,24 @@ const config: Config = {
 
   plugins: [
     'docusaurus-plugin-sass',
+    // Collects the pages in docs/resources/ for the home page cards, so a new resource page shows up there by itself.
+    function resourcesPlugin() {
+      return {
+        name: 'rn-resources',
+        async allContentLoaded({allContent, actions}) {
+          type LoadedDoc = {id: string; title: string; description: string; permalink: string; sidebarPosition?: number};
+          const docsContent = allContent['docusaurus-plugin-content-docs']?.default as
+            | {loadedVersions: {docs: LoadedDoc[]}[]}
+            | undefined;
+          const docs = docsContent?.loadedVersions[0]?.docs ?? [];
+          const resources = docs
+            .filter((d) => d.id.startsWith('resources/'))
+            .sort((a, b) => (a.sidebarPosition ?? 999) - (b.sidebarPosition ?? 999))
+            .map(({title, description, permalink}) => ({title, description, permalink}));
+          actions.setGlobalData({resources});
+        },
+      };
+    },
     [
       'docusaurus-plugin-openapi-docs',
       {
@@ -139,12 +159,12 @@ const config: Config = {
         generateLLMsFullTxt: true,
         generateMarkdownFiles: true,
         // the reference pages are generated JSX; the OpenAPI file describes them better for an LLM
-        ignoreFiles: ['api/**'],
         excludeImports: true,
         removeDuplicateHeadings: true,
-        includeOrder: ['index.mdx', 'getting-started/quick-start.mdx', 'getting-started/**', 'concepts/**', 'guides/**', 'llms.mdx'],
+        includeOrder: ['introduction.mdx', 'getting-started/quick-start.mdx', 'getting-started/**', 'resources/**', 'concepts/**', 'llms.mdx'],
+        ignoreFiles: ['api/**', 'guides/**'],
         rootContent: [
-          'The ReplyNinja API is a REST API for managing ReplyNinja bots, AI agents, knowledge items and reminders.',
+          'The ReplyNinja API is a REST API that connects your own systems to a ReplyNinja account. The resources it covers are listed under /resources/ and in the OpenAPI spec.',
           `Base URL: https://api.replyninja.net/public-api/v1. Auth: "Authorization: Bearer <API key>" (keys start with replyninja_sk_live_).`,
           `The complete machine-readable reference is the OpenAPI 3.1 spec: ${SITE_URL}/openapi.yaml`,
         ].join('\n\n'),
@@ -171,7 +191,7 @@ const config: Config = {
     image: 'img/social-card.png',
     metadata: [
       {name: 'description', content: DESCRIPTION},
-      {name: 'keywords', content: 'ReplyNinja API, WhatsApp API, Instagram automation API, Facebook comment bot API, AI agent API, REST API'},
+      {name: 'keywords', content: 'ReplyNinja API, ReplyNinja developers, WhatsApp API, Instagram API, Messenger API, REST API'},
       {name: 'twitter:card', content: 'summary_large_image'},
       {name: 'twitter:site', content: '@replyninjabot'},
       {property: 'og:site_name', content: 'ReplyNinja API Docs'},
@@ -192,7 +212,7 @@ const config: Config = {
         height: 28,
       },
       items: [
-        {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Guides'},
+        {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
         {type: 'docSidebar', sidebarId: 'api', position: 'left', label: 'API reference'},
         {to: '/changelog/', label: 'Changelog', position: 'left'},
         {href: `${MAIN_SITE}/developers/`, label: 'Developers', position: 'right'},
@@ -207,7 +227,9 @@ const config: Config = {
         {
           title: 'Docs',
           items: [
+            {label: 'Introduction', to: '/introduction/'},
             {label: 'Quick start', to: '/getting-started/quick-start/'},
+            {label: 'Resources', to: '/resources/'},
             {label: 'Authentication', to: '/getting-started/authentication/'},
             {label: 'Errors', to: '/concepts/errors/'},
             {label: 'API reference', to: '/api/replyninja-api/'},

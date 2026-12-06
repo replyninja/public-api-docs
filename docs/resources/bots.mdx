@@ -1,0 +1,75 @@
+---
+title: Bots
+sidebar_position: 3
+description: Bots reply automatically to comments and messages on a profile. Create, update, list and delete comment bots and message bots.
+---
+
+# Bots
+
+A **bot** acts automatically on one [profile](/resources/profiles/) when its rules match. There are two kinds:
+
+- **Message bots** reply to private messages that contain one of their keywords. They work on Facebook, Instagram and
+  WhatsApp.
+- **Comment bots** act on comments under your posts and ads: reply publicly, send the commenter a private message,
+  hide, delete or react. They work on Facebook and Instagram.
+
+Both kinds can also add the contact to your contacts list, remove them, or ban them.
+
+**Permissions:** `bots:read` to list and get bots, `bots:write` to create, update and delete them.
+
+## The bot object
+
+The main fields. Every field is in the [reference](/api/get-bot/).
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | uuid | |
+| `name` | string | Up to 120 characters. |
+| `trigger` | `Message` · `Comment` | The kind of bot. |
+| `is_active` | boolean | Off bots do nothing. |
+| `specific_words` | string[] | Keywords that trigger the bot. Empty means every message or comment. |
+| `send_message` | boolean | Message bots: reply with `messages`. |
+| `send_private_reply`, `send_reply` | boolean | Comment bots: reply privately or publicly. |
+| `hide_comment`, `delete_comment`, `react_type` | | Comment bots: what to do with the comment. `react_type` is Facebook only. |
+| `link_to_all_posts` | boolean | Comment bots: act on every post and ad. |
+| `add_to_contacts`, `remove_from_contacts`, `ban_user` | boolean | What to do with the contact. |
+| `min_time_since_bot_last_engaged` | integer | Seconds before this bot acts on the same contact again. |
+| `responses` | object[] | The texts the bot sends. |
+| `actions_count`, `success_rate`, … | | Read-only stats. |
+
+## Endpoints
+
+| Method | Path | Permission | |
+|---|---|---|---|
+| `GET` | `/profiles/{profileId}/bots` | `bots:read` | [List bots](/api/list-bots/) |
+| `GET` | `/profiles/{profileId}/bots/{botId}` | `bots:read` | [Get a bot](/api/get-bot/) |
+| `POST` | `/profiles/{profileId}/bots/message` | `bots:write` | [Create a message bot](/api/create-message-bot/) |
+| `PUT` | `/profiles/{profileId}/bots/message/{botId}` | `bots:write` | [Update a message bot](/api/update-message-bot/) |
+| `POST` | `/profiles/{profileId}/bots/comment` | `bots:write` | [Create a comment bot](/api/create-comment-bot/) |
+| `PUT` | `/profiles/{profileId}/bots/comment/{botId}` | `bots:write` | [Update a comment bot](/api/update-comment-bot/) |
+| `DELETE` | `/profiles/{profileId}/bots/{botId}` | `bots:write` | [Delete a bot](/api/delete-bot/) |
+
+## Example
+
+```bash
+curl -X POST https://api.replyninja.net/public-api/v1/profiles/$PROFILE_ID/bots/message \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Opening hours",
+    "specific_words": ["opening hours", "when are you open"],
+    "send_message": true,
+    "messages": [{ "body": "We are open Sunday to Thursday, 9 am to 6 pm." }],
+    "ban_user": false,
+    "add_to_contacts": true,
+    "remove_from_contacts": false,
+    "is_active": true
+  }'
+```
+
+## Good to know
+
+- Updating a bot replaces it: send the whole bot, as when creating it.
+- A bot needs at least one action, for example `send_message` or `add_to_contacts`.
+- Comment bots on a WhatsApp profile return `422 validation_failed`.
+- Creating many bots at once? An account can make 30 writes a minute. See [Rate limits](/concepts/rate-limits/).

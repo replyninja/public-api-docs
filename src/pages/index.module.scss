@@ -1,0 +1,209 @@
+// Home page of docs.replyninja.net. Colours come from the brand tokens in src/css/custom.scss.
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 4.5rem 1rem 3.5rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+  background:
+    radial-gradient(ellipse 60% 70% at 85% 0%, rgba(220, 38, 38, 0.1), transparent 70%),
+    var(--ifm-background-color);
+
+  @media (max-width: 996px) {
+    padding-top: 3rem;
+  }
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  max-width: 1140px;
+  margin: 0 auto;
+
+  @media (max-width: 996px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 999px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-color-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.title {
+  margin-bottom: 1rem;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.15;
+}
+
+.brand {
+  color: var(--ifm-color-primary);
+}
+
+.lead {
+  max-width: 34rem;
+  margin-bottom: 1.75rem;
+  font-size: 1.1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.heroCode {
+  min-width: 0;
+
+  :global(.theme-code-block) {
+    margin-bottom: 0;
+    box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.main {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 1rem 4rem;
+}
+
+.section {
+  padding-top: 3.5rem;
+}
+
+.sectionHead {
+  margin-bottom: 1.75rem;
+  text-align: center;
+
+  h2 {
+    margin-bottom: 0.4rem;
+    font-size: 1.8rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ifm-color-emphasis-700);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+
+  @media (max-width: 996px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.25rem 1.3rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 1rem;
+  background: var(--ifm-background-surface-color);
+  color: inherit;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: var(--ifm-color-primary);
+    color: inherit;
+    text-decoration: none;
+    transform: translateY(-2px);
+  }
+
+  strong {
+    color: var(--ifm-heading-color);
+    font-size: 1.05rem;
+  }
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  margin-bottom: 0.3rem;
+  border-radius: 0.6rem;
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--ifm-color-primary);
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 800;
+}
+
+.cardText {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.92rem;
+}
+
+.more {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  color: var(--ifm-color-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 996px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.25rem 1.3rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 1rem;
+  background: var(--ifm-background-surface-color);
+
+  strong {
+    color: var(--ifm-heading-color);
+  }
+}
+
+.stepNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--ifm-color-primary);
+  color: #fff;
+  font-weight: 800;
+}
+
+.center {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}

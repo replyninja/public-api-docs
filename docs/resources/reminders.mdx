@@ -1,0 +1,54 @@
+---
+title: Reminders
+sidebar_position: 6
+description: Reminders make an AI agent follow up with customers who stop replying. Add, pause, update and delete them.
+---
+
+# Reminders
+
+A **reminder** belongs to one [AI agent](/resources/ai-agents/). When a customer stops replying, the agent waits
+`delay_minutes`, then writes a follow-up guided by the reminder’s `instructions`. All of a contact’s pending
+reminders stop as soon as they reply.
+
+**Permissions:** `ai_agents:read` to list reminders, `ai_agents:write` to add, update and delete them.
+
+## The reminder object
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | uuid | |
+| `ai_agent_id` | uuid | The agent it belongs to. |
+| `delay_minutes` | integer | 3 to 1410 (23.5 hours), counted from the customer’s silence. |
+| `instructions` | string | What the follow-up should say or ask. Up to 500 characters. |
+| `is_active` | boolean | `false` pauses the reminder. |
+| `created_at`, `updated_at` | date-time | |
+
+The longest delay is 23.5 hours because Meta only lets businesses message a customer within 24 hours of their last
+message.
+
+## Endpoints
+
+| Method | Path | Permission | |
+|---|---|---|---|
+| `GET` | `/ai-agents/{agentId}/reminders` | `ai_agents:read` | [List reminders](/api/list-reminders/) |
+| `POST` | `/ai-agents/{agentId}/reminders` | `ai_agents:write` | [Add a reminder](/api/create-reminder/) |
+| `PUT` | `/ai-agents/{agentId}/reminders/{reminderId}` | `ai_agents:write` | [Update a reminder](/api/update-reminder/) |
+| `DELETE` | `/ai-agents/{agentId}/reminders/{reminderId}` | `ai_agents:write` | [Delete a reminder](/api/delete-reminder/) |
+
+## Example
+
+Pause a reminder, for example while you’re fully booked:
+
+```bash
+curl -X PUT https://api.replyninja.net/public-api/v1/ai-agents/$AGENT_ID/reminders/$REMINDER_ID \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"is_active": false}'
+```
+
+Send `{"is_active": true}` to resume.
+
+## Good to know
+
+- Updating a reminder changes only the fields you send.
+- Deleting a reminder also cancels its pending follow-ups.

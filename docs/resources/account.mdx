@@ -1,0 +1,52 @@
+---
+title: Account
+sidebar_position: 1
+description: Check which API key is making a request, what it is allowed to do and which plan your ReplyNinja account is on.
+---
+
+# Account
+
+Information about the API key making the request and the account it belongs to. Use it to check that a key works,
+see its permissions before calling other endpoints, and show which plan the account is on.
+
+**Permission:** none. Any valid key can call it.
+
+## The key object
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | uuid | The key’s id. |
+| `name` | string | The name you gave the key in the dashboard. |
+| `org_id` | uuid | Your ReplyNinja account. |
+| `permissions` | string[] | The key’s [permissions](/concepts/permissions/), for example `["bots:write"]`. |
+| `expires_at` | date-time | When the key stops working. |
+| `plan_code` | string | Your account’s current plan. |
+
+## Endpoints
+
+| Method | Path | Permission | |
+|---|---|---|---|
+| `GET` | `/me` | none | [Check your key](/api/get-me/) |
+
+## Example
+
+```bash
+curl https://api.replyninja.net/public-api/v1/me \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY"
+```
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "status_code": 200,
+  "data": {
+    "id": "9b0c…",
+    "name": "CRM sync",
+    "org_id": "2f1e…",
+    "permissions": ["profiles:read", "bots:write"],
+    "expires_at": "2027-12-05T10:00:00Z",
+    "plan_code": "ninja-pro-monthly-v2"
+  }
+}
+```

@@ -10,7 +10,10 @@ Found a mistake? [Open an issue](https://github.com/replyninja/public-api-docs/i
 
 | Path | Contents |
 |---|---|
-| `docs/` | Guides and concepts, written in MDX. |
+| `docs/` | Getting started and concepts, written in MDX. |
+| `docs/resources/` | One page per API resource. A new page here shows up in the sidebar and on the home page by itself. |
+| `docs/guides/` | Guides, hidden for now (excluded in `docusaurus.config.ts` and commented out in `sidebars.ts`). |
+| `src/pages/index.tsx` | The home page. |
 | `docs/api/` | API reference, **generated** from the spec before every build (git-ignored). |
 | `openapi/openapi.yaml` | The OpenAPI 3.1 spec, also served at `/openapi.yaml`. |
 | `changelog/` | API changelog, served at `/changelog/`. |

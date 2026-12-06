@@ -1,0 +1,41 @@
+---
+title: Profiles
+sidebar_position: 2
+description: Profiles are the Facebook pages, Instagram accounts and WhatsApp numbers connected to your ReplyNinja account.
+---
+
+# Profiles
+
+A **profile** is a Facebook page, Instagram account or WhatsApp number connected to your ReplyNinja account. Most
+other resources belong to a profile, so listing profiles is usually the first call an integration makes.
+
+Profiles are connected and disconnected in the dashboard. The API lists them and sets which AI agent replies on each.
+
+**Permissions:** `profiles:read` to list them. Choosing the AI agent of a profile needs `ai_agents:write`.
+
+## The profile object
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | uuid | Use it in paths such as `/profiles/{profileId}/bots`. |
+| `platform_id` | `FB` · `IG` · `WA` | Facebook page, Instagram account or WhatsApp number. |
+| `name` | string | The page, account or business name. |
+| `username` | string | The Instagram username, when there is one. |
+| `source_id` | string | The page, account or phone number id at Meta. |
+| `is_active` | boolean | `false` when the profile is disconnected. |
+| `ai_agent_id` | string | The [AI agent](/resources/ai-agents/) replying on this profile, or empty. |
+| `ai_agent` | object | That agent, when there is one. |
+| `created_at`, `updated_at` | date-time | |
+
+## Endpoints
+
+| Method | Path | Permission | |
+|---|---|---|---|
+| `GET` | `/profiles` | `profiles:read` | [List profiles](/api/list-profiles/) |
+| `PUT` | `/profiles/{profileId}/ai-agent` | `ai_agents:write` | [Assign an AI agent](/api/assign-ai-agent/) |
+
+## Good to know
+
+- A profile from another ReplyNinja account returns `404 resource_not_found`, never someone else’s data.
+- Writing to a disconnected profile returns `409 profile_inactive`. Reconnect it from the dashboard.
+- Send `{"ai_agent_id": null}` to stop any AI agent from replying on a profile.

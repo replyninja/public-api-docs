@@ -1,0 +1,61 @@
+---
+title: AI agents
+sidebar_position: 4
+description: AI agents reply to your customers in natural language. Create agents, set their personality, goal and instructions, and turn them on or off.
+---
+
+# AI agents
+
+An **AI agent** replies to your customers in natural language, using what it knows about your business. You set its
+name, tone, goal and instructions, and when it should hand a chat to your team. Each agent can reply on one or more
+[profiles](/resources/profiles/), and has its own [knowledge items](/resources/knowledge-items/) and
+[reminders](/resources/reminders/).
+
+**Permissions:** `ai_agents:read` to list and get agents, `ai_agents:write` to create, update and delete them.
+
+## The AI agent object
+
+The main fields. Every field is in the [reference](/api/get-ai-agent/).
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | uuid | |
+| `name` | string | Internal name, shown only to you. 3 to 255 characters. |
+| `is_enabled` | boolean | New agents start disabled until you set them up. |
+| `ai_name` | string | The name the agent introduces itself with. |
+| `ai_gender` | `female` · `male` · `neutral` | |
+| `tone` | `professional` · `friendly` | |
+| `conversation_target` | string | The agent’s goal, for example `customer_support`, `book_meeting` or `sell_products`. |
+| `language`, `dialect` | string | The language it replies in. |
+| `instructions` | string | How the agent should behave. Up to 10,000 characters. |
+| `assign_moderator_triggers` | string | When to hand the chat to a person on your team. |
+| `turn_off_replies_triggers` | string | When to stop replying to a contact. |
+| `created_at`, `updated_at` | date-time | |
+
+## Endpoints
+
+| Method | Path | Permission | |
+|---|---|---|---|
+| `GET` | `/ai-agents` | `ai_agents:read` | [List AI agents](/api/list-ai-agents/) |
+| `GET` | `/ai-agents/{agentId}` | `ai_agents:read` | [Get an AI agent](/api/get-ai-agent/) |
+| `POST` | `/ai-agents` | `ai_agents:write` | [Create an AI agent](/api/create-ai-agent/) |
+| `PUT` | `/ai-agents/{agentId}` | `ai_agents:write` | [Update an AI agent](/api/update-ai-agent/) |
+| `DELETE` | `/ai-agents/{agentId}` | `ai_agents:write` | [Delete an AI agent](/api/delete-ai-agent/) |
+
+To choose which profile an agent replies on, use [Assign an AI agent](/api/assign-ai-agent/) on the profile.
+
+## Example
+
+```bash
+curl -X POST https://api.replyninja.net/public-api/v1/ai-agents \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Customer assistant", "ai_name": "Nour", "tone": "friendly", "conversation_target": "customer_support"}'
+```
+
+## Good to know
+
+- Creating needs only `name`; other fields get defaults in your account’s language.
+- Updating replaces the agent and needs every field the dashboard asks for: `name`, `ai_name`, `ai_gender`,
+  `conversation_target`, `language`, `dialect` and `instructions` (at least 100 characters).
+- Your plan limits how many agents you can have. Over the limit you get `403 quota_exceeded`.
