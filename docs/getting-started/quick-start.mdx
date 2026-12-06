@@ -5,6 +5,8 @@ description: Create a ReplyNinja API key and make your first API request in five
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Quick start
 
@@ -16,6 +18,19 @@ This guide takes you from no key to your first successful request.
 2. Open **Developers → API Keys** and click **Create API key**.
 3. Give the key a name (for example *CRM sync*), choose its [permissions](/concepts/permissions/) and how long it lasts.
 4. Copy the key. It starts with `replyninja_sk_live_` and **is shown only once**.
+
+<div className="rn-screens">
+  <ThemedImage
+    alt="The Developers menu in the dashboard sidebar, with API Keys and Docs"
+    width={223}
+    sources={{ light: useBaseUrl('/img/dashboard/developers-menu-light.webp'), dark: useBaseUrl('/img/dashboard/developers-menu-dark.webp') }}
+  />
+  <ThemedImage
+    alt="The Create API key popup with a name, a level for each resource and the expiry"
+    width={768}
+    sources={{ light: useBaseUrl('/img/dashboard/create-key-light.webp'), dark: useBaseUrl('/img/dashboard/create-key-dark.webp') }}
+  />
+</div>
 
 :::caution Keep your key secret
 Anyone with your key can manage your bots and AI agents. Store it in an environment variable or a secret manager, and

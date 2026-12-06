@@ -176,3 +176,19 @@ h4 {
     color: var(--ifm-color-emphasis-700);
   }
 }
+
+/* Dashboard screenshots in the guides: the sidebar menu next to the popup, stacked on small screens */
+.rn-screens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: var(--ifm-leading);
+
+  img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--ifm-color-emphasis-300);
+    border-radius: 8px;
+  }
+}
