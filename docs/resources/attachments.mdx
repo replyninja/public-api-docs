@@ -9,12 +9,13 @@ description: Upload files once and use them in other resources by id, such as a 
 An **attachment** is a file you upload once and then use in other resources by its `id`:
 
 - [Bots](/resources/bots/): files a bot sends with its messages and replies, such as a menu or a price list.
+- [Interactive templates](/resources/templates/): card images, and files a button or quick reply sends.
 - [Knowledge items](/resources/knowledge-items/): a file an AI agent learns from, or files it sends to customers.
 
 Uploading is the first step; the file does nothing until another resource uses it.
 
 **Permissions:** `attachments:write` to upload, `attachments:read` to get one. Using an attachment also needs the
-permission of the resource it goes in, such as `bots:write` or `ai_agents:write`.
+permission of the resource it goes in, such as `bots:write`, `templates:write` or `ai_agents:write`.
 
 ## The attachment object
 

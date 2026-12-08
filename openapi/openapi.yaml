@@ -19,6 +19,7 @@ info:
     |---|---|
     | `profiles:read` | List your connected pages and WhatsApp numbers. Every key has it |
     | `bots:read` / `bots:write` | Read / manage comment and message bots |
+    | `templates:read` / `templates:write` | Read / manage interactive templates: carousels, buttons, quick replies and subscription messages |
     | `ai_agents:read` / `ai_agents:write` | Read / manage AI agents, their knowledge items and reminders, and which account each agent replies on |
     | `attachments:read` / `attachments:write` | Read / upload files to use in other resources, such as bot messages and knowledge items |
 
@@ -42,6 +43,8 @@ tags:
     description: Your connected Facebook pages, Instagram accounts and WhatsApp numbers.
   - name: Bots
     description: Comment bots (Facebook and Instagram) and message bots (all platforms) of one profile.
+  - name: Templates
+    description: Interactive templates of one profile, sent by bots or by the buttons of other templates.
   - name: AI agents
   - name: Knowledge items
     description: What an AI agent knows (`train`) or sends (`send`), as text or files.
@@ -310,6 +313,304 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/templates:
+    get:
+      tags: [Templates]
+      summary: List templates
+      description: "Scope: `templates:read`."
+      operationId: listTemplates
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/page"
+        - name: templateType
+          in: query
+          required: false
+          description: Only templates of this type.
+          schema: { type: string, enum: [Generic, Button, QuickReply, Subscription] }
+        - name: templateNameSearch
+          in: query
+          required: false
+          description: Only templates whose name contains this text.
+          schema: { type: string }
+      responses:
+        "200":
+          description: A page of templates
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        allOf:
+                          - $ref: "#/components/schemas/Pagination"
+                          - properties:
+                              data:
+                                type: array
+                                items: { $ref: "#/components/schemas/Template" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ProfileInactive" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/templates/{templateId}:
+    get:
+      tags: [Templates]
+      summary: Get a template
+      description: "With its cards, buttons, options and replies. Scope: `templates:read`."
+      operationId: getTemplate
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/templateId"
+      responses:
+        "200": { $ref: "#/components/responses/TemplateResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    delete:
+      tags: [Templates]
+      summary: Delete a template
+      description: "Bots and buttons that send it stop sending it. Scope: `templates:write`."
+      operationId: deleteTemplate
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/templateId"
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/templates/generic:
+    post:
+      tags: [Templates]
+      summary: Create a generic template
+      description: "A carousel of 1 to 10 cards, each with a headline, text, an image and up to 3 buttons. Scope: `templates:write`."
+      operationId: createGenericTemplate
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenericTemplateInput" }
+            example:
+              name: Our rooms
+              elements:
+                - headline: Single room
+                  text: From $60 a night
+                  attachment_id: 8c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                  buttons:
+                    - { type: Link, text: Book now, link: "https://example.com/book" }
+                    - { type: Actions, text: Ask a question, response: { body: "Sure! What would you like to know?" } }
+      responses:
+        "201": { $ref: "#/components/responses/TemplateCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ProfileInactive" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/templates/generic/{templateId}:
+    put:
+      tags: [Templates]
+      summary: Update a generic template
+      description: |
+        Send the whole template, as when creating it. To keep a card, button or option (with its file and stats),
+        include its `id` from `GET`; items left out are deleted. Only one update or delete of a template runs at a
+        time; another one meanwhile gets `409 conflict`. Scope: `templates:write`.
+      operationId: updateGenericTemplate
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/templateId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenericTemplateInput" }
+      responses:
+        "200": { $ref: "#/components/responses/TemplateResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/templates/button:
+    post:
+      tags: [Templates]
+      summary: Create a button template
+      description: "Text with 1 to 3 buttons. A button opens a link or sends a reply. Scope: `templates:write`."
+      operationId: createButtonTemplate
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ButtonTemplateInput" }
+            example:
+              name: Main menu
+              text: How can we help you today?
+              buttons:
+                - { type: Actions, text: Prices, response: { body: "Here is our price list.", attachments: [8c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f] } }
+                - { type: Link, text: Our website, link: "https://example.com" }
+      responses:
+        "201": { $ref: "#/components/responses/TemplateCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ProfileInactive" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/templates/button/{templateId}:
+    put:
+      tags: [Templates]
+      summary: Update a button template
+      description: |
+        Send the whole template, as when creating it. To keep a card, button or option (with its file and stats),
+        include its `id` from `GET`; items left out are deleted. Only one update or delete of a template runs at a
+        time; another one meanwhile gets `409 conflict`. Scope: `templates:write`.
+      operationId: updateButtonTemplate
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/templateId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ButtonTemplateInput" }
+      responses:
+        "200": { $ref: "#/components/responses/TemplateResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/templates/quick-reply:
+    post:
+      tags: [Templates]
+      summary: Create a quick reply template
+      description: "Text with up to 13 options to tap, or a request for the customer's email or phone number. Scope: `templates:write`."
+      operationId: createQuickReplyTemplate
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuickReplyTemplateInput" }
+            example:
+              name: Pick a branch
+              text: Which branch are you closest to?
+              type: QuickReplyOptions
+              options:
+                - { text: Downtown }
+                - { text: Airport }
+      responses:
+        "201": { $ref: "#/components/responses/TemplateCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ProfileInactive" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/templates/quick-reply/{templateId}:
+    put:
+      tags: [Templates]
+      summary: Update a quick reply template
+      description: |
+        Send the whole template, as when creating it. To keep a card, button or option (with its file and stats),
+        include its `id` from `GET`; items left out are deleted. Only one update or delete of a template runs at a
+        time; another one meanwhile gets `409 conflict`. Scope: `templates:write`.
+      operationId: updateQuickReplyTemplate
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/templateId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuickReplyTemplateInput" }
+      responses:
+        "200": { $ref: "#/components/responses/TemplateResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/templates/subscription:
+    post:
+      tags: [Templates]
+      summary: Create a subscription template
+      description: "Asks the customer to opt in to receiving your updates. Facebook and Instagram profiles only. Scope: `templates:write`."
+      operationId: createSubscriptionTemplate
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubscriptionTemplateInput" }
+            example:
+              name: Weekly offers
+              text: Get our offers every week?
+              response: { body: "Thanks! You'll get our next offers." }
+      responses:
+        "201": { $ref: "#/components/responses/TemplateCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ProfileInactive" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /profiles/{profileId}/templates/subscription/{templateId}:
+    put:
+      tags: [Templates]
+      summary: Update a subscription template
+      description: |
+        Send the whole template, as when creating it. To keep a card, button or option (with its file and stats),
+        include its `id` from `GET`; items left out are deleted. Only one update or delete of a template runs at a
+        time; another one meanwhile gets `409 conflict`. Scope: `templates:write`.
+      operationId: updateSubscriptionTemplate
+      parameters:
+        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/templateId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubscriptionTemplateInput" }
+      responses:
+        "200": { $ref: "#/components/responses/TemplateResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
@@ -767,6 +1068,11 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
+    templateId:
+      name: templateId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     reminderId:
       name: reminderId
       in: path
@@ -806,6 +1112,29 @@ components:
               - $ref: "#/components/schemas/Envelope"
               - properties:
                   data: { $ref: "#/components/schemas/Bot" }
+    TemplateResponse:
+      description: The template
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Envelope"
+              - properties:
+                  data: { $ref: "#/components/schemas/Template" }
+    TemplateCreated:
+      description: Created
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Envelope"
+              - properties:
+                  data: { $ref: "#/components/schemas/Template" }
+    Conflict:
+      description: "`conflict`: another request is changing the same resource. Try again when it finishes."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
     BadRequest:
       description: "`bad_request`: the body isn't valid JSON for this endpoint."
       content:
@@ -907,6 +1236,7 @@ components:
             - resource_not_found
             - profile_inactive
             - profile_needs_reconnect
+            - conflict
             - validation_failed
             - bad_request
             - request_too_large
@@ -980,7 +1310,7 @@ components:
         specific_words: { type: array, maxItems: 1000, items: { type: string }, description: Keywords that trigger the bot. Empty = every message or comment. }
         min_time_since_bot_last_engaged: { type: integer, minimum: 0, maximum: 63072000, description: Seconds before this bot can act on the same contact again. }
         min_time_since_any_bot_engaged: { type: integer, minimum: 0, maximum: 63072000, description: Seconds since any bot last acted on the contact. }
-        send_template_id: { type: string, format: uuid, description: A template made in the dashboard to send. }
+        send_template_id: { type: string, format: uuid, description: "An interactive template of the same profile to send, from `GET /profiles/{profileId}/templates`. Message bots send it as the message; comment bots as the private reply." }
         ban_user: { type: boolean }
         add_to_contacts: { type: boolean }
         remove_from_contacts: { type: boolean, description: Can't be true with add_to_contacts. }
@@ -1053,6 +1383,136 @@ components:
         engagements_count: { type: integer }
         contacts_count: { type: integer }
         last_engagement_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+      additionalProperties: true
+    TemplateReplyInput:
+      type: object
+      description: What a button or option sends when tapped. Give at least one of body, attachments or send_template_id.
+      properties:
+        id: { type: string, format: uuid, description: On update, the reply's id from GET to keep it. }
+        body: { type: string }
+        attachments: { type: array, maxItems: 10, items: { type: string, format: uuid }, description: Ids from `POST /attachments`. }
+        send_template_id: { type: string, format: uuid, description: Another template of the same profile to send. }
+    TemplateButtonInput:
+      type: object
+      required: [text, type]
+      properties:
+        id: { type: string, format: uuid, description: On update, the button's id from GET to keep it. }
+        text: { type: string, minLength: 1, maxLength: 800 }
+        type: { type: string, enum: [Link, Actions], description: "`Link` opens `link`; `Actions` sends `response`." }
+        link: { type: string, maxLength: 2048 }
+        response: { $ref: "#/components/schemas/TemplateReplyInput" }
+    GenericTemplateInput:
+      type: object
+      required: [name, elements]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        text: { type: string, maxLength: 1024 }
+        elements:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: object
+            required: [headline]
+            properties:
+              id: { type: string, format: uuid, description: On update, the card's id from GET to keep it. }
+              headline: { type: string, minLength: 1, maxLength: 800 }
+              text: { type: string, maxLength: 800 }
+              attachment_id: { type: string, format: uuid, description: An image from `POST /attachments`. }
+              buttons: { type: array, maxItems: 3, items: { $ref: "#/components/schemas/TemplateButtonInput" } }
+    ButtonTemplateInput:
+      type: object
+      required: [name, text, buttons]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        text: { type: string, minLength: 1 }
+        buttons: { type: array, minItems: 1, maxItems: 3, items: { $ref: "#/components/schemas/TemplateButtonInput" } }
+    QuickReplyTemplateInput:
+      type: object
+      required: [name, text, type]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        text: { type: string, minLength: 1 }
+        type:
+          type: string
+          enum: [QuickReplyOptions, QuickReplyEmail, QuickReplyPhoneNumber]
+          description: "`QuickReplyOptions` shows `options`; the others ask for the customer's email or phone number."
+        attachment_id: { type: string, format: uuid, description: A file from `POST /attachments` sent before the text. }
+        options:
+          type: array
+          maxItems: 13
+          items:
+            type: object
+            required: [text]
+            properties:
+              id: { type: string, format: uuid, description: On update, the option's id from GET to keep it. }
+              text: { type: string, minLength: 1, maxLength: 800 }
+              sub_text: { type: string, maxLength: 100 }
+              attachment_id: { type: string, format: uuid }
+        response: { $ref: "#/components/schemas/TemplateReplyInput" }
+    SubscriptionTemplateInput:
+      type: object
+      required: [name, text]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        text: { type: string, minLength: 1, maxLength: 800 }
+        attachment_id: { type: string, format: uuid }
+        response: { $ref: "#/components/schemas/TemplateReplyInput", description: Sent when the customer opts in. }
+    TemplateReply:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        body: { type: string }
+        attachments: { type: array, items: { $ref: "#/components/schemas/Attachment" } }
+        send_template: { type: object, additionalProperties: true, description: The template this reply sends, if any. Its `id` is what you send as `send_template_id`. }
+      additionalProperties: true
+    TemplateButton:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [Link, Actions] }
+        text: { type: string }
+        link: { type: string }
+        response: { $ref: "#/components/schemas/TemplateReply" }
+        engagements_count: { type: integer }
+      additionalProperties: true
+    Template:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        profile_id: { type: string, format: uuid }
+        name: { type: string }
+        type: { type: string, enum: [Generic, Button, QuickReply, Subscription] }
+        inner_type: { type: string, description: "Quick reply templates: `QuickReplyOptions`, `QuickReplyEmail` or `QuickReplyPhoneNumber`." }
+        text: { type: string }
+        generic_elements:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              headline: { type: string }
+              text: { type: string }
+              attachment: { $ref: "#/components/schemas/Attachment" }
+              buttons: { type: array, items: { $ref: "#/components/schemas/TemplateButton" } }
+            additionalProperties: true
+        buttons: { type: array, items: { $ref: "#/components/schemas/TemplateButton" } }
+        quick_reply_options:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              text: { type: string }
+              subtext: { type: string }
+              attachment: { $ref: "#/components/schemas/Attachment" }
+            additionalProperties: true
+        responses: { type: array, items: { $ref: "#/components/schemas/TemplateReply" } }
+        engagements_count: { type: integer }
+        successful_actions_count: { type: integer }
+        failed_actions_count: { type: integer }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
       additionalProperties: true

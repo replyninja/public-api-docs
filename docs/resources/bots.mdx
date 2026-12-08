@@ -35,6 +35,7 @@ The main fields. Every field is in the [reference](/api/get-bot/).
 | `link_to_all_posts` | boolean | Comment bots: act on every post and ad. |
 | `add_to_contacts`, `remove_from_contacts`, `ban_user` | boolean | What to do with the contact. |
 | `min_time_since_bot_last_engaged` | integer | Seconds before this bot acts on the same contact again. |
+| `send_template_id` | uuid | An [interactive template](/resources/templates/) to send: as the message on message bots, as the private reply on comment bots. |
 | `responses` | object[] | The texts the bot sends, each with its `attachments`. |
 | `actions_count`, `success_rate`, … | | Read-only stats. |
 

@@ -1,0 +1,117 @@
+---
+title: Interactive templates
+sidebar_position: 3.5
+description: Interactive templates are messages with cards, buttons or quick replies that your bots send. Create, update, list and delete them per profile.
+---
+
+# Interactive templates
+
+An **interactive template** is a message customers can tap: cards, buttons or quick replies. Templates belong to one
+[profile](/resources/profiles/) and are sent by [bots](/resources/bots/) (`send_template_id`), or by the buttons of
+other templates. There are four types:
+
+| Type | What the customer sees | Platforms |
+|---|---|---|
+| **Generic** | A carousel of 1 to 10 cards, each with a headline, text, an image and up to 3 buttons. | All |
+| **Button** | Text with 1 to 3 buttons. | All |
+| **Quick reply** | Text with up to 13 options to tap, or a request for their email or phone number. | All |
+| **Subscription** | A request to opt in to your updates. | Facebook and Instagram |
+
+A button either opens a `link` (`Link`) or sends a `response` (`Actions`): text, up to 10 files, or another
+template. Files are uploaded first as [attachments](/resources/attachments/) and passed by id.
+
+**Permissions:** `templates:read` to list and get templates, `templates:write` to create, update and delete them.
+Files need `attachments:write` to upload, and a bot that sends a template needs `bots:write`.
+
+## The template object
+
+The main fields. Every field is in the [reference](/api/get-template/).
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | uuid | Pass it as `send_template_id` to send the template. |
+| `name` | string | Up to 120 characters. Only you see it. |
+| `type` | `Generic` · `Button` · `QuickReply` · `Subscription` | |
+| `inner_type` | string | Quick reply templates: `QuickReplyOptions`, `QuickReplyEmail` or `QuickReplyPhoneNumber`. |
+| `text` | string | The message text. |
+| `generic_elements` | object[] | Generic: the cards, each with its `attachment` and `buttons`. |
+| `buttons` | object[] | Button: the buttons, each with its `response`. |
+| `quick_reply_options` | object[] | Quick reply: the options. |
+| `responses` | object[] | Quick reply and subscription: what is sent after the customer answers. |
+| `engagements_count`, … | | Read-only stats. |
+
+A reply that sends another template shows it in full as `send_template`.
+
+## Endpoints
+
+| Method | Path | Permission | |
+|---|---|---|---|
+| `GET` | `/profiles/{profileId}/templates` | `templates:read` | [List templates](/api/list-templates/) |
+| `GET` | `/profiles/{profileId}/templates/{templateId}` | `templates:read` | [Get a template](/api/get-template/) |
+| `POST` | `/profiles/{profileId}/templates/generic` | `templates:write` | [Create a generic template](/api/create-generic-template/) |
+| `PUT` | `/profiles/{profileId}/templates/generic/{templateId}` | `templates:write` | [Update a generic template](/api/update-generic-template/) |
+| `POST` | `/profiles/{profileId}/templates/button` | `templates:write` | [Create a button template](/api/create-button-template/) |
+| `PUT` | `/profiles/{profileId}/templates/button/{templateId}` | `templates:write` | [Update a button template](/api/update-button-template/) |
+| `POST` | `/profiles/{profileId}/templates/quick-reply` | `templates:write` | [Create a quick reply template](/api/create-quick-reply-template/) |
+| `PUT` | `/profiles/{profileId}/templates/quick-reply/{templateId}` | `templates:write` | [Update a quick reply template](/api/update-quick-reply-template/) |
+| `POST` | `/profiles/{profileId}/templates/subscription` | `templates:write` | [Create a subscription template](/api/create-subscription-template/) |
+| `PUT` | `/profiles/{profileId}/templates/subscription/{templateId}` | `templates:write` | [Update a subscription template](/api/update-subscription-template/) |
+| `DELETE` | `/profiles/{profileId}/templates/{templateId}` | `templates:write` | [Delete a template](/api/delete-template/) |
+
+Filter the list with `?templateType=Button` (or `Generic`, `QuickReply`, `Subscription`) and
+`?templateNameSearch=menu`.
+
+## Examples
+
+A menu with a price list and a link:
+
+```bash
+curl -X POST https://api.replyninja.net/public-api/v1/profiles/$PROFILE_ID/templates/button \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Main menu",
+    "text": "How can we help you today?",
+    "buttons": [
+      { "type": "Actions", "text": "Prices", "response": { "body": "Here is our price list.", "attachments": ["'$ATTACHMENT_ID'"] } },
+      { "type": "Link", "text": "Our website", "link": "https://example.com" }
+    ]
+  }'
+```
+
+Send it with a bot when someone writes "menu":
+
+```bash
+curl -X POST https://api.replyninja.net/public-api/v1/profiles/$PROFILE_ID/bots/message \
+  -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Menu",
+    "specific_words": ["menu"],
+    "send_message": false,
+    "send_template_id": "'$TEMPLATE_ID'",
+    "ban_user": false,
+    "add_to_contacts": false,
+    "remove_from_contacts": false,
+    "is_active": true
+  }'
+```
+
+## Updating a template
+
+- Send the whole template, as when creating it. The `id` comes from the path, so the body doesn’t need it.
+- To keep a card, button, option or reply as it is, with its file and stats, include its `id` from `GET`. Items you
+  leave out are deleted, and items without an `id` are created.
+- Use the endpoint of the template’s own type. Updating a button template through `/generic/…` returns
+  `422 validation_failed`.
+- One update or delete of a template runs at a time. Another one meanwhile gets `409 conflict`; try again when the
+  first finishes.
+
+## Good to know
+
+- A template can only send files and templates of your own account. Each file can be used in one place; to use the
+  same file twice, upload it twice.
+- Subscription templates on a WhatsApp profile return `422 validation_failed`.
+- Deleting a template stops the bots and buttons that send it from sending it.
+- Each create, update and delete counts as one write toward the account’s 30 writes a minute, however many cards
+  and buttons it has. See [Rate limits](/concepts/rate-limits/).
