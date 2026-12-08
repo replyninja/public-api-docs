@@ -6,20 +6,21 @@ description: Upload files once and use them in other resources by id, such as a 
 
 # Attachments
 
-An **attachment** is a file you upload once and then use in other resources by its `id`. Today you can use
-attachments in [knowledge items](/resources/knowledge-items/): a price list the agent learns from, or a brochure it
-sends to customers.
+An **attachment** is a file you upload once and then use in other resources by its `id`:
+
+- [Bots](/resources/bots/): files a bot sends with its messages and replies, such as a menu or a price list.
+- [Knowledge items](/resources/knowledge-items/): a file an AI agent learns from, or files it sends to customers.
 
 Uploading is the first step; the file does nothing until another resource uses it.
 
-**Permissions:** `attachments:write` to upload, `attachments:read` to get one. Using an attachment in a knowledge item
-also needs `ai_agents:write`.
+**Permissions:** `attachments:write` to upload, `attachments:read` to get one. Using an attachment also needs the
+permission of the resource it goes in, such as `bots:write` or `ai_agents:write`.
 
 ## The attachment object
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | uuid | Pass it to other resources, for example in a knowledge item’s `attachment_ids`. |
+| `id` | uuid | Pass it to other resources, for example in a bot message’s `attachments` or a knowledge item’s `attachment_ids`. |
 | `name` | string | The file name, cleaned of paths and special characters. |
 | `size` | integer | Bytes. |
 | `mime_type` | string | The file’s type, checked against its content. |

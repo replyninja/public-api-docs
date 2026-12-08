@@ -20,7 +20,7 @@ info:
     | `profiles:read` | List your connected pages and WhatsApp numbers. Every key has it |
     | `bots:read` / `bots:write` | Read / manage comment and message bots |
     | `ai_agents:read` / `ai_agents:write` | Read / manage AI agents, their knowledge items and reminders, and which account each agent replies on |
-    | `attachments:read` / `attachments:write` | Read / upload files to use in other resources, such as knowledge items |
+    | `attachments:read` / `attachments:write` | Read / upload files to use in other resources, such as bot messages and knowledge items |
 
     **Responses.** Every response has the same envelope: `success`, `message`, `status_code` and `data`.
     On errors `data` is an `Error` object with a stable `code` your code can branch on.
@@ -48,7 +48,7 @@ tags:
   - name: Reminders
     description: Follow-up messages an AI agent sends when a contact stops replying.
   - name: Attachments
-    description: Files you upload once and use in other resources by id, such as knowledge items.
+    description: Files you upload once and use in other resources by id, such as bot messages and knowledge items.
 
 paths:
   /me:
@@ -673,7 +673,7 @@ paths:
       summary: Upload an attachment
       description: |
         Uploads one file as `multipart/form-data` in a field named `file`, and returns it with an `id` to use in other
-        resources, such as a knowledge item's `attachment_ids`.
+        resources, such as a bot message's `attachments` or a knowledge item's `attachment_ids`.
 
         Limits, to keep uploads for use in ReplyNinja only:
         - 4 MB per file;
@@ -953,12 +953,26 @@ components:
       required: [body]
       properties:
         body: { type: string, minLength: 1 }
+        attachments:
+          type: array
+          maxItems: 10
+          items: { type: string, format: uuid }
+          description: |
+            Ids from `POST /attachments`, sent with the text. Each file can be on one bot only. When updating a bot,
+            send the ids it already has to keep its files.
     ReplyText:
       type: object
       required: [body]
       properties:
         body: { type: string, minLength: 1 }
         alt_responses: { type: array, maxItems: 9, items: { type: string }, description: Other wordings, picked at random so replies don't look repeated. }
+        attachments:
+          type: array
+          maxItems: 10
+          items: { type: string, format: uuid }
+          description: |
+            Ids from `POST /attachments`, sent with the text. Each file can be on one bot only. When updating a bot,
+            send the ids it already has to keep its files.
     BotRules:
       type: object
       properties:
@@ -1030,6 +1044,7 @@ components:
               type: { type: string }
               body: { type: string }
               alt_responses: { type: array, items: { type: string } }
+              attachments: { type: array, items: { $ref: "#/components/schemas/Attachment" }, description: Files sent with the text. }
               usage_count: { type: integer }
         actions_count: { type: integer }
         successful_actions_count: { type: integer }
