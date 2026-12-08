@@ -17,7 +17,7 @@ info:
 
     | Scope | Allows |
     |---|---|
-    | `profiles:read` | List your connected pages and WhatsApp numbers |
+    | `profiles:read` | List your connected pages and WhatsApp numbers. Every key has it |
     | `bots:read` / `bots:write` | Read / manage comment and message bots |
     | `ai_agents:read` / `ai_agents:write` | Read / manage AI agents, their knowledge items and reminders, and which account each agent replies on |
     | `attachments:read` / `attachments:write` | Read / upload files to use in other resources, such as knowledge items |
