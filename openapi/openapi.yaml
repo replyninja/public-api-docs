@@ -133,7 +133,7 @@ paths:
                       data:
                         type: object
                         properties:
-                          profile_id: { type: string, format: uuid }
+                          account_id: { type: string, format: uuid }
                           ai_agent_id: { type: [string, "null"], format: uuid }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1486,7 +1486,6 @@ components:
       type: object
       properties:
         id: { type: string, format: uuid }
-        profile_id: { type: string, format: uuid }
         name: { type: string }
         type: { type: string, enum: [Generic, Button, QuickReply, Subscription] }
         inner_type: { type: string, description: "Quick reply templates: `QuickReplyOptions`, `QuickReplyEmail` or `QuickReplyPhoneNumber`." }
