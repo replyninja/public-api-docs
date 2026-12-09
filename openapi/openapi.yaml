@@ -17,7 +17,7 @@ info:
 
     | Scope | Allows |
     |---|---|
-    | `profiles:read` | List your connected pages and WhatsApp numbers. Every key has it |
+    | `accounts:read` | List your connected pages and WhatsApp numbers. Every key has it |
     | `bots:read` / `bots:write` | Read / manage comment and message bots |
     | `templates:read` / `templates:write` | Read / manage interactive templates: carousels, buttons, quick replies and subscription messages |
     | `ai_agents:read` / `ai_agents:write` | Read / manage AI agents, their knowledge items and reminders, and which account each agent replies on |
@@ -40,7 +40,7 @@ security:
 tags:
   - name: Me
   - name: Accounts
-    description: "Your connected Facebook pages, Instagram accounts and WhatsApp numbers. Called profiles in paths, fields and permissions: `/profiles`, `profileId`, `profile_id`, `profiles:read`."
+    description: "Your connected Facebook pages, Instagram accounts and WhatsApp numbers. Called profiles in paths and fields: `/profiles`, `profileId`, `profile_id`."
   - name: Bots
     description: Comment bots (Facebook and Instagram) and message bots (all platforms) of one account.
   - name: Templates
@@ -79,7 +79,7 @@ paths:
     get:
       tags: [Accounts]
       summary: List accounts
-      description: "Scope: `profiles:read`."
+      description: "Scope: `accounts:read`."
       operationId: listProfiles
       responses:
         "200":

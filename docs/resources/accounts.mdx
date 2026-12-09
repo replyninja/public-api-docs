@@ -12,11 +12,10 @@ resources belong to an account, so listing accounts is usually the first call an
 Accounts are connected and disconnected in the dashboard. The API lists them and sets which AI agent replies on each.
 
 :::note Called profiles in the API
-In paths, fields and permissions, accounts are called profiles: `GET /profiles`, `{profileId}`, `profile_id` and
-`profiles:read`.
+In paths and fields, accounts are called profiles: `GET /profiles`, `{profileId}` and `profile_id`.
 :::
 
-**Permissions:** `profiles:read` to list them; every key has it. Choosing the AI agent of an account needs `ai_agents:write`.
+**Permissions:** `accounts:read` to list them; every key has it. Choosing the AI agent of an account needs `ai_agents:write`.
 
 ## The account object
 
@@ -36,7 +35,7 @@ In paths, fields and permissions, accounts are called profiles: `GET /profiles`,
 
 | Method | Path | Permission | |
 |---|---|---|---|
-| `GET` | `/profiles` | `profiles:read` | [List accounts](/api/list-profiles/) |
+| `GET` | `/profiles` | `accounts:read` | [List accounts](/api/list-profiles/) |
 | `PUT` | `/profiles/{profileId}/ai-agent` | `ai_agents:write` | [Assign an AI agent](/api/assign-ai-agent/) |
 
 ## Good to know

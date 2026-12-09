@@ -89,7 +89,7 @@ You get the key, its permissions and your plan:
     "id": "9b1d7c2e-...",
     "name": "CRM sync",
     "org_id": "f548...",
-    "permissions": ["profiles:read", "bots:write", "ai_agents:write"],
+    "permissions": ["accounts:read", "bots:write", "ai_agents:write"],
     "expires_at": "2027-12-05T17:42:00Z",
     "plan_code": "ninja-pro-monthly-v2"
   }
@@ -99,7 +99,7 @@ You get the key, its permissions and your plan:
 ## 3. List your accounts
 
 Bots belong to an account (a Facebook page, Instagram account or WhatsApp number), so most integrations start by
-getting their ids (called profile ids in the API). This needs the `profiles:read` permission.
+getting their ids (called profile ids in the API). This needs the `accounts:read` permission.
 
 ```bash
 curl https://api.replyninja.net/public-api/v1/profiles \
