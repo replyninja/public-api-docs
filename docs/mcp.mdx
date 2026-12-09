@@ -24,18 +24,30 @@ Apps that support MCP connectors connect with a few clicks. The steps are the sa
 `https://api.replyninja.net/mcp` as a custom connector, sign in to ReplyNinja, choose what the app may do, and click
 **Allow**. You go back to the app, connected.
 
-### Claude (claude.ai and Claude Desktop)
+The same steps are in the dashboard under **Developers → MCP Connections**, with copy buttons and an
+**Add to VS Code** button.
 
-1. Open **Settings → Connectors** and add a custom connector.
-2. Name it `ReplyNinja` and enter the URL `https://api.replyninja.net/mcp`.
-3. Click **Connect**, sign in to ReplyNinja if asked, choose the permissions and click **Allow**.
+### Claude (claude.ai and the Claude apps)
+
+1. Open [**Customize → Connectors**](https://claude.ai/customize/connectors), click **+ Add**, then **Add custom
+   connector**.
+2. Enter the URL `https://api.replyninja.net/mcp` and click **Continue**.
+3. Name it `ReplyNinja`, set the sign-in method to **OAuth** with automatic registration, click **Add**, then
+   **Connect**.
+4. Sign in to ReplyNinja if asked, choose the permissions and click **Allow**.
+
+On Claude's Team and Enterprise plans, an owner of the Claude organization adds the connector first, under
+**Organization settings → Connectors**. Members then click **Connect**.
 
 ### ChatGPT
 
-1. Open **Settings → Apps & Connectors**. Custom connectors may need **developer mode**, under the advanced
-   settings, depending on your plan.
-2. Create a connector named `ReplyNinja` with the URL `https://api.replyninja.net/mcp`, using OAuth to sign in.
-3. Sign in to ReplyNinja if asked, choose the permissions and click **Allow**.
+1. Open [**Plugins**](https://chatgpt.com/plugins), click **+**, then **Add custom MCP server**.
+2. Name it `ReplyNinja`, enter `https://api.replyninja.net/mcp` under **Connection**, and choose **OAuth** to sign in.
+3. Confirm the warning and click **Create as a plugin**.
+4. Sign in to ReplyNinja if asked, choose the permissions and click **Allow**.
+
+ChatGPT allows custom MCP servers on its Business, Enterprise and Edu plans, on the web, and an admin may need to add
+it.
 
 Menu names change from time to time; if you can't find them, look for "connectors" or "custom MCP server" in the
 app's help.
@@ -91,6 +103,8 @@ In `.cursor/mcp.json` (one project) or `~/.cursor/mcp.json` (all projects):
 }
 ```
 
+Cursor can also sign in instead: leave out `headers`, then turn ReplyNinja on in Cursor's MCP settings and sign in.
+
 ### VS Code
 
 In `.vscode/mcp.json`:
@@ -106,6 +120,9 @@ In `.vscode/mcp.json`:
   }
 }
 ```
+
+VS Code can also sign in instead: leave out `headers`, or use the **Add to VS Code** button under
+**Developers → MCP Connections** in the dashboard.
 
 ### Other assistants
 
