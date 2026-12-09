@@ -1,6 +1,6 @@
 ---
 title: MCP server
-description: Connect Claude, Cursor, VS Code and other AI assistants to ReplyNinja with the ReplyNinja MCP server, using an API key.
+description: Connect Claude, ChatGPT, Cursor, VS Code and other AI assistants to ReplyNinja with the ReplyNinja MCP server, by signing in or with an API key.
 ---
 
 # MCP server
@@ -14,14 +14,35 @@ It speaks the [Model Context Protocol](https://modelcontextprotocol.io) at:
 https://api.replyninja.net/mcp
 ```
 
-It uses the same [API keys](/getting-started/authentication/) as the API. Every tool runs an API request with your
-key, so the assistant can only do what the key's [permissions](/concepts/permissions/) allow, and the API's
-[rate limits](/concepts/rate-limits/) apply.
+Connect it by signing in (apps like claude.ai and ChatGPT), or with an [API key](/getting-started/authentication/).
+Either way, every tool runs an API request as a key, so the assistant can only do what its
+[permissions](/concepts/permissions/) allow, and the API's [rate limits](/concepts/rate-limits/) apply.
 
-## Connect your assistant
+## Connect by signing in
 
-Create a key in the dashboard under **Developers → API Keys**, with only the permissions the assistant needs. Then add
-the server to your assistant, replacing `$REPLYNINJA_API_KEY` with your key.
+Apps that support MCP connectors, such as **claude.ai**, **Claude Desktop** and **ChatGPT**, connect with a few
+clicks:
+
+1. In the app's connector settings, add a custom connector with the URL `https://api.replyninja.net/mcp`.
+2. Click **Connect**. ReplyNinja opens in your browser; sign in if you need to.
+3. Choose what the app can do, then click **Allow**. You go back to the app, connected.
+
+Only the account owner can connect apps, on the Professional and Company plans.
+
+Each connected app shows on **Developers → API Keys** with a **Connected app** label. Change its permissions there,
+or delete it to disconnect the app at once. Connecting the same app again updates the same entry.
+
+:::note What the app gets
+The app gets a token that lasts an hour and renews itself while you use it. Tokens only work with the MCP server,
+not the REST API, and are stored hashed. If a renewal token is ever used twice, which means it leaked, the connection
+is cut off and the app has to connect again.
+:::
+
+## Connect with an API key
+
+For tools that take a URL and a header, create a key in the dashboard under **Developers → API Keys**, with only the
+permissions the assistant needs. Then add the server to your assistant, replacing `$REPLYNINJA_API_KEY` with your
+key.
 
 ### Claude Code
 
@@ -61,10 +82,12 @@ In `.vscode/mcp.json`:
 }
 ```
 
-### Claude Desktop and other assistants
+Claude Code can also sign in instead: run the command without `--header`, then `/mcp` in Claude Code to connect.
+
+### Other assistants
 
 Any MCP client that supports **Streamable HTTP** with a custom `Authorization` header works the same way. For clients
-that only run local servers, such as Claude Desktop's `claude_desktop_config.json`, use the `mcp-remote` bridge:
+that only run local servers, use the `mcp-remote` bridge:
 
 ```json
 {
@@ -78,11 +101,6 @@ that only run local servers, such as Claude Desktop's `claude_desktop_config.jso
   }
 }
 ```
-
-:::info Connectors for claude.ai and ChatGPT
-Connecting from claude.ai or ChatGPT with a "Connect" button needs a sign-in flow instead of a key. It is coming
-later.
-:::
 
 ## Tools
 
@@ -119,4 +137,7 @@ tools also tell the assistant to confirm with you first.
   can fix the request or tell you what to change, for example a missing permission.
 - **Files:** the MCP server works with text. To use files, upload them with the API’s
   [attachments](/resources/attachments/) endpoint and give the assistant their ids.
-- Your key lives in your assistant’s settings. Delete it in the dashboard to cut off access at once.
+- Delete a key or connected app in the dashboard to cut off access at once.
+- For app developers: the server follows the MCP authorization spec. It advertises
+  `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server`, supports dynamic client
+  registration, and requires PKCE with S256. Clients are public (no secret).

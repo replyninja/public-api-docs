@@ -23,8 +23,9 @@ info:
     | `ai_agents:read` / `ai_agents:write` | Read / manage AI agents, their knowledge items and reminders, and which account each agent replies on |
     | `attachments:read` / `attachments:write` | Read / upload files to use in other resources, such as bot messages and knowledge items |
 
-    **MCP.** AI assistants can use the same keys and permissions through the MCP server at
-    `https://api.replyninja.net/mcp`. See https://public-api-docs.replyninja.net/mcp/.
+    **MCP.** AI assistants can use the same permissions through the MCP server at
+    `https://api.replyninja.net/mcp`, with an API key or by signing in (OAuth). See
+    https://public-api-docs.replyninja.net/mcp/.
 
     **Responses.** Every response has the same envelope: `success`, `message`, `status_code` and `data`.
     On errors `data` is an `Error` object with a stable `code` your code can branch on.
