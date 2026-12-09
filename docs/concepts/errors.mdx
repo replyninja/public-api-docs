@@ -33,9 +33,9 @@ On an error, `data` holds an error object:
 | `quota_exceeded` | 403 | You reached a plan limit, e.g. the number of AI agents. | Delete something or upgrade. |
 | `forbidden` | 403 | The action isn’t allowed. | Read `message`. |
 | `resource_not_found` | 404 | It doesn’t exist, or isn’t in your account. | Check the id. |
-| `profile_inactive` | 409 | The profile is disconnected. | Reconnect it in the dashboard. |
+| `profile_inactive` | 409 | The account is disconnected. | Reconnect it in the dashboard. |
 | `conflict` | 409 | Another request is changing the same resource, e.g. the same template. | Retry when it finishes. |
-| `profile_needs_reconnect` | 400 | The profile’s connection to Meta expired. | Reconnect it in the dashboard. |
+| `profile_needs_reconnect` | 400 | The account’s connection to Meta expired. | Reconnect it in the dashboard. |
 | `bad_request` | 400 | The body isn’t valid JSON for this endpoint. | Check the body against the reference. |
 | `request_too_large` | 413 | The body is over 1 MB. | Send less data per request. |
 | `validation_failed` | 422 | Some fields are invalid; see `fields`. | Fix the listed fields. |
@@ -43,7 +43,7 @@ On an error, `data` holds an error object:
 | `internal_error` | 500 | Something went wrong on our side. | Retry later with backoff. |
 
 :::note Other accounts’ data
-Asking for a bot, template, agent or profile that belongs to another account returns `resource_not_found`, exactly as if it
+Asking for a bot, template, agent or account that belongs to another organization returns `resource_not_found`, exactly as if it
 didn’t exist.
 :::
 

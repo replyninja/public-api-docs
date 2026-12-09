@@ -1,12 +1,12 @@
 ---
 title: Bots
 sidebar_position: 3
-description: Bots reply automatically to comments and messages on a profile. Create, update, list and delete comment bots and message bots.
+description: Bots reply automatically to comments and messages on an account. Create, update, list and delete comment bots and message bots.
 ---
 
 # Bots
 
-A **bot** acts automatically on one [profile](/resources/profiles/) when its rules match. There are two kinds:
+A **bot** acts automatically on one [account](/resources/accounts/) when its rules match. There are two kinds:
 
 - **Message bots** reply to private messages that contain one of their keywords. They work on Facebook, Instagram and
   WhatsApp.
@@ -95,5 +95,5 @@ curl -X POST https://api.replyninja.net/public-api/v1/profiles/$PROFILE_ID/bots/
 - `messages`, `replies`, `private_replies` and `fallback_replies` each take up to 10 files. A file can be on one bot
   only; to use the same file twice, upload it twice.
 - A bot needs at least one action, for example `send_message` or `add_to_contacts`.
-- Comment bots on a WhatsApp profile return `422 validation_failed`.
+- Comment bots on a WhatsApp account return `422 validation_failed`.
 - Creating many bots at once? An account can make 30 writes a minute. See [Rate limits](/concepts/rate-limits/).

@@ -38,17 +38,17 @@ servers:
 security:
   - apiKey: []
 tags:
-  - name: Account
-  - name: Profiles
-    description: Your connected Facebook pages, Instagram accounts and WhatsApp numbers.
+  - name: Me
+  - name: Accounts
+    description: "Your connected Facebook pages, Instagram accounts and WhatsApp numbers. Called profiles in paths, fields and permissions: `/profiles`, `profileId`, `profile_id`, `profiles:read`."
   - name: Bots
-    description: Comment bots (Facebook and Instagram) and message bots (all platforms) of one profile.
+    description: Comment bots (Facebook and Instagram) and message bots (all platforms) of one account.
   - name: Templates
-    description: Interactive templates of one profile, sent by bots or by the buttons of other templates.
+    description: Interactive templates of one account, sent by bots or by the buttons of other templates.
   - name: AI agents
-  - name: Knowledge items
+  - name: AI agent knowledge items
     description: What an AI agent knows (`train`) or sends (`send`), as text or files.
-  - name: Reminders
+  - name: AI agent reminders
     description: Follow-up messages an AI agent sends when a contact stops replying.
   - name: Attachments
     description: Files you upload once and use in other resources by id, such as bot messages and knowledge items.
@@ -56,7 +56,7 @@ tags:
 paths:
   /me:
     get:
-      tags: [Account]
+      tags: [Me]
       summary: Check your key
       description: Returns the key making the request, its scopes and your plan. Needs no scope.
       operationId: getMe
@@ -77,13 +77,13 @@ paths:
 
   /profiles:
     get:
-      tags: [Profiles]
-      summary: List profiles
+      tags: [Accounts]
+      summary: List accounts
       description: "Scope: `profiles:read`."
       operationId: listProfiles
       responses:
         "200":
-          description: Your profiles
+          description: Your accounts
           content:
             application/json:
               schema:
@@ -92,16 +92,16 @@ paths:
                   - properties:
                       data:
                         type: array
-                        items: { $ref: "#/components/schemas/Profile" }
+                        items: { $ref: "#/components/schemas/Account" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
   /profiles/{profileId}/ai-agent:
     put:
-      tags: [Profiles, AI agents]
-      summary: Assign an AI agent to a profile
-      description: "Sets the AI agent that replies on the profile, or removes it with `null`. Scope: `ai_agents:write`."
+      tags: [Accounts, AI agents]
+      summary: Assign an AI agent to an account
+      description: "Sets the AI agent that replies on the account, or removes it with `null`. Scope: `ai_agents:write`."
       operationId: assignAIAgent
       parameters:
         - $ref: "#/components/parameters/profileId"
@@ -115,7 +115,7 @@ paths:
                 ai_agent_id:
                   type: [string, "null"]
                   format: uuid
-                  description: The agent to reply on this profile, or null to remove it.
+                  description: The agent to reply on this account, or null to remove it.
             example: { ai_agent_id: "5b0f6f3e-2c1a-4f5e-9d7a-1f2e3d4c5b6a" }
       responses:
         "200":
@@ -258,7 +258,7 @@ paths:
     post:
       tags: [Bots]
       summary: Create a comment bot
-      description: "Acts on comments under your posts and ads. Facebook and Instagram profiles only. Scope: `bots:write`."
+      description: "Acts on comments under your posts and ads. Facebook and Instagram accounts only. Scope: `bots:write`."
       operationId: createCommentBot
       parameters:
         - $ref: "#/components/parameters/profileId"
@@ -564,7 +564,7 @@ paths:
     post:
       tags: [Templates]
       summary: Create a subscription template
-      description: "Asks the customer to opt in to receiving your updates. Facebook and Instagram profiles only. Scope: `templates:write`."
+      description: "Asks the customer to opt in to receiving your updates. Facebook and Instagram accounts only. Scope: `templates:write`."
       operationId: createSubscriptionTemplate
       parameters:
         - $ref: "#/components/parameters/profileId"
@@ -745,7 +745,7 @@ paths:
 
   /ai-agents/{agentId}/knowledge-items:
     get:
-      tags: [Knowledge items]
+      tags: [AI agent knowledge items]
       summary: List knowledge items
       description: "Up to 10 items per agent, so there's one page. Scope: `ai_agents:read`."
       operationId: listKnowledgeItems
@@ -768,7 +768,7 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/RateLimited" }
     post:
-      tags: [Knowledge items]
+      tags: [AI agent knowledge items]
       summary: Add a knowledge item
       description: |
         `train` items teach the agent (FAQs, services, opening hours, policies) from `content` text or one file.
@@ -815,7 +815,7 @@ paths:
 
   /ai-agents/{agentId}/knowledge-items/{itemId}:
     put:
-      tags: [Knowledge items]
+      tags: [AI agent knowledge items]
       summary: Update a knowledge item
       description: "An item's `mode` can't change; add a new item instead. Leave `attachment_ids` out to keep the item's files, or send a new list to replace them. Scope: `ai_agents:write`."
       operationId: updateKnowledgeItem
@@ -844,7 +844,7 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
     delete:
-      tags: [Knowledge items]
+      tags: [AI agent knowledge items]
       summary: Delete a knowledge item
       description: "Scope: `ai_agents:write`."
       operationId: deleteKnowledgeItem
@@ -860,7 +860,7 @@ paths:
 
   /ai-agents/{agentId}/reminders:
     get:
-      tags: [Reminders]
+      tags: [AI agent reminders]
       summary: List reminders
       description: "Scope: `ai_agents:read`."
       operationId: listReminders
@@ -883,7 +883,7 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/RateLimited" }
     post:
-      tags: [Reminders]
+      tags: [AI agent reminders]
       summary: Add a reminder
       description: "Scope: `ai_agents:write`."
       operationId: createReminder
@@ -920,7 +920,7 @@ paths:
 
   /ai-agents/{agentId}/reminders/{reminderId}:
     put:
-      tags: [Reminders]
+      tags: [AI agent reminders]
       summary: Update a reminder
       description: "Only the fields you send change, so `{\"is_active\": false}` pauses a reminder. Scope: `ai_agents:write`."
       operationId: updateReminder
@@ -954,7 +954,7 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
     delete:
-      tags: [Reminders]
+      tags: [AI agent reminders]
       summary: Delete a reminder
       description: "Scope: `ai_agents:write`."
       operationId: deleteReminder
@@ -1046,7 +1046,7 @@ components:
       name: profileId
       in: path
       required: true
-      description: A profile id from `GET /profiles`.
+      description: An account id from `GET /profiles` (accounts are called profiles in the API).
       schema: { type: string, format: uuid }
     botId:
       name: botId
@@ -1171,7 +1171,7 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
     ProfileInactive:
-      description: "`profile_inactive`: the profile is disconnected. Reconnect it from the dashboard."
+      description: "`profile_inactive`: the account is disconnected. Reconnect it from the dashboard."
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
@@ -1264,7 +1264,7 @@ components:
         permissions: { type: array, items: { type: string }, examples: [[bots:write, ai_agents:read]] }
         expires_at: { type: string, format: date-time }
         plan_code: { type: string, examples: [ninja-pro-monthly-v2] }
-    Profile:
+    Account:
       type: object
       properties:
         id: { type: string, format: uuid }
@@ -1273,7 +1273,7 @@ components:
         username: { type: string }
         source_id: { type: string, description: The page, account or phone number id at Meta. }
         is_active: { type: boolean }
-        ai_agent_id: { type: string, description: The agent replying on this profile, or empty. }
+        ai_agent_id: { type: string, description: The agent replying on this account, or empty. }
         ai_agent: { $ref: "#/components/schemas/AIAgent" }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
@@ -1310,7 +1310,7 @@ components:
         specific_words: { type: array, maxItems: 1000, items: { type: string }, description: Keywords that trigger the bot. Empty = every message or comment. }
         min_time_since_bot_last_engaged: { type: integer, minimum: 0, maximum: 63072000, description: Seconds before this bot can act on the same contact again. }
         min_time_since_any_bot_engaged: { type: integer, minimum: 0, maximum: 63072000, description: Seconds since any bot last acted on the contact. }
-        send_template_id: { type: string, format: uuid, description: "An interactive template of the same profile to send, from `GET /profiles/{profileId}/templates`. Message bots send it as the message; comment bots as the private reply." }
+        send_template_id: { type: string, format: uuid, description: "An interactive template of the same account to send, from `GET /profiles/{profileId}/templates`. Message bots send it as the message; comment bots as the private reply." }
         ban_user: { type: boolean }
         add_to_contacts: { type: boolean }
         remove_from_contacts: { type: boolean, description: Can't be true with add_to_contacts. }
@@ -1393,7 +1393,7 @@ components:
         id: { type: string, format: uuid, description: On update, the reply's id from GET to keep it. }
         body: { type: string }
         attachments: { type: array, maxItems: 10, items: { type: string, format: uuid }, description: Ids from `POST /attachments`. }
-        send_template_id: { type: string, format: uuid, description: Another template of the same profile to send. }
+        send_template_id: { type: string, format: uuid, description: Another template of the same account to send. }
     TemplateButtonInput:
       type: object
       required: [text, type]

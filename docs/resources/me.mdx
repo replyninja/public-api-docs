@@ -1,13 +1,13 @@
 ---
-title: Account
+title: Me
 sidebar_position: 1
-description: Check which API key is making a request, what it is allowed to do and which plan your ReplyNinja account is on.
+description: Check which API key is making a request, what it is allowed to do and which plan your ReplyNinja organization is on.
 ---
 
-# Account
+# Me
 
-Information about the API key making the request and the account it belongs to. Use it to check that a key works,
-see its permissions before calling other endpoints, and show which plan the account is on.
+Information about the API key making the request and the organization it belongs to. Use it to check that a key
+works, see its permissions before calling other endpoints, and show which plan you are on.
 
 **Permission:** none. Any valid key can call it.
 
@@ -17,10 +17,10 @@ see its permissions before calling other endpoints, and show which plan the acco
 |---|---|---|
 | `id` | uuid | The key’s id. |
 | `name` | string | The name you gave the key in the dashboard. |
-| `org_id` | uuid | Your ReplyNinja account. |
+| `org_id` | uuid | Your ReplyNinja organization. |
 | `permissions` | string[] | The key’s [permissions](/concepts/permissions/), for example `["bots:write"]`. |
 | `expires_at` | date-time | When the key stops working. |
-| `plan_code` | string | Your account’s current plan. |
+| `plan_code` | string | Your organization’s current plan. |
 
 ## Endpoints
 

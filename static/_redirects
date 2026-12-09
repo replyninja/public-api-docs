@@ -1,0 +1,13 @@
+# Renamed pages (2026-12-09)
+/resources/account     /resources/me/        301
+/resources/account/    /resources/me/        301
+/resources/profiles    /resources/accounts/  301
+/resources/profiles/   /resources/accounts/  301
+/api/account           /api/me/              301
+/api/account/          /api/me/              301
+/api/profiles          /api/accounts/        301
+/api/profiles/         /api/accounts/        301
+/api/knowledge-items   /api/ai-agent-knowledge-items/  301
+/api/knowledge-items/  /api/ai-agent-knowledge-items/  301
+/api/reminders         /api/ai-agent-reminders/        301
+/api/reminders/        /api/ai-agent-reminders/        301

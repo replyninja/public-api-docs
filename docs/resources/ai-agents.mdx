@@ -8,7 +8,7 @@ description: AI agents reply to your customers in natural language. Create agent
 
 An **AI agent** replies to your customers in natural language, using what it knows about your business. You set its
 name, tone, goal and instructions, and when it should hand a chat to your team. Each agent can reply on one or more
-[profiles](/resources/profiles/), and has its own [knowledge items](/resources/knowledge-items/) and
+[accounts](/resources/accounts/), and has its own [knowledge items](/resources/knowledge-items/) and
 [reminders](/resources/reminders/).
 
 **Permissions:** `ai_agents:read` to list and get agents, `ai_agents:write` to create, update and delete them.
@@ -42,7 +42,7 @@ The main fields. Every field is in the [reference](/api/get-ai-agent/).
 | `PUT` | `/ai-agents/{agentId}` | `ai_agents:write` | [Update an AI agent](/api/update-ai-agent/) |
 | `DELETE` | `/ai-agents/{agentId}` | `ai_agents:write` | [Delete an AI agent](/api/delete-ai-agent/) |
 
-To choose which profile an agent replies on, use [Assign an AI agent](/api/assign-ai-agent/) on the profile.
+To choose which account an agent replies on, use [Assign an AI agent](/api/assign-ai-agent/) on the account.
 
 ## Example
 

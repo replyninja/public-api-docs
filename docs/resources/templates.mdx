@@ -1,13 +1,13 @@
 ---
 title: Interactive templates
 sidebar_position: 3.5
-description: Interactive templates are messages with cards, buttons or quick replies that your bots send. Create, update, list and delete them per profile.
+description: Interactive templates are messages with cards, buttons or quick replies that your bots send. Create, update, list and delete them per account.
 ---
 
 # Interactive templates
 
 An **interactive template** is a message customers can tap: cards, buttons or quick replies. Templates belong to one
-[profile](/resources/profiles/) and are sent by [bots](/resources/bots/) (`send_template_id`), or by the buttons of
+[account](/resources/accounts/) and are sent by [bots](/resources/bots/) (`send_template_id`), or by the buttons of
 other templates. There are four types:
 
 | Type | What the customer sees | Platforms |
@@ -111,7 +111,7 @@ curl -X POST https://api.replyninja.net/public-api/v1/profiles/$PROFILE_ID/bots/
 
 - A template can only send files and templates of your own account. Each file can be used in one place; to use the
   same file twice, upload it twice.
-- Subscription templates on a WhatsApp profile return `422 validation_failed`.
+- Subscription templates on a WhatsApp account return `422 validation_failed`.
 - Deleting a template stops the bots and buttons that send it from sending it.
 - Each create, update and delete counts as one write toward the account’s 30 writes a minute, however many cards
   and buttons it has. See [Rate limits](/concepts/rate-limits/).
