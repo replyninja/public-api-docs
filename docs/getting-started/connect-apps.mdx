@@ -1,0 +1,159 @@
+---
+title: Connect ReplyNinja to your app
+description: Add a "Connect ReplyNinja" button to your app. Your users approve it in ReplyNinja, and your app gets an API key for their account, without copying keys by hand.
+---
+
+# Connect ReplyNinja to your app
+
+If you build an app that other businesses use (a CRM, a store builder, a booking tool…), you can let your users link
+their ReplyNinja account with a **Connect ReplyNinja** button. They approve your app in ReplyNinja, and your app gets
+an [API key](/getting-started/authentication/) for their account, with the permissions they agreed to.
+
+There's nothing to register. Your app's name, logo and the permissions it needs go in the link.
+
+This page is the technical reference. For the whole picture (choosing permissions, finishing the setup, handling
+errors and renewals), start with [Build an app for ReplyNinja users](/build-an-app/).
+
+## How it works
+
+1. Your app sends the user to ReplyNinja with a link that describes your app.
+2. The account owner signs in (if needed), sees your app's name, logo, website and the permissions it asks for, and
+   clicks **Allow** or **Deny**.
+3. ReplyNinja sends the browser back to your `redirect_uri` with a one-time `code`.
+4. Your server swaps the code for an API key. You keep the key and use it on the API like any other key.
+
+This uses OAuth 2.0's authorization code flow with PKCE, without a client ID or secret.
+
+## 1. Send the user to ReplyNinja
+
+Create a random `code_verifier` and keep it with the user's session, then send the browser to:
+
+```
+https://bot.replyninja.net/oauth/connect
+  ?app_name=Acme%20CRM
+  &app_logo=https%3A%2F%2Facme.com%2Flogo.png
+  &app_url=https%3A%2F%2Facme.com
+  &required_scopes=bots%3Awrite
+  &optional_scopes=ai_agents%3Awrite
+  &redirect_uri=https%3A%2F%2Facme.com%2Freplyninja%2Fcallback
+  &cancel_uri=https%3A%2F%2Facme.com%2Freplyninja%2Fcancelled
+  &state=8f1c2a…
+  &code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+  &code_challenge_method=S256
+```
+
+| Parameter | Required | Description |
+|---|---|---|
+| `app_name` | Yes | Your app's name, up to 60 characters. It can't contain "ReplyNinja". |
+| `app_logo` | No | An `https` URL of a square logo. If it doesn't load, a plain icon is shown. |
+| `app_url` | No | Your app's website (`https`). |
+| `required_scopes` | No | [Permissions](/concepts/permissions/) your app needs, separated by spaces. The owner can't switch them off. |
+| `optional_scopes` | No | Permissions your app can do without. The owner can switch each one off. |
+| `redirect_uri` | Yes | Where to send the browser after the owner allows. `https`, or `http` on `localhost`; no `#fragment`. |
+| `cancel_uri` | No | Where to send the browser if the owner denies. It must be on the same site as `redirect_uri`. Without it, ReplyNinja uses `redirect_uri`. |
+| `state` | Recommended | A random value you check when the user comes back, to stop forged requests. Up to 1,024 characters. |
+| `code_challenge` | Yes | The base64url SHA-256 hash of your `code_verifier` (PKCE). |
+| `code_challenge_method` | Yes | Always `S256`. |
+
+`accounts:read` is always included. Ask only for what your app needs: the owner sees every permission.
+
+:::caution
+The consent page tells the owner that ReplyNinja doesn't verify apps and shows the site they'll go back to, so use
+your real name, logo and domain. Links with an invalid parameter show an error instead of the consent page.
+:::
+
+## 2. Handle the redirect
+
+If the owner allows, the browser comes back to:
+
+```
+https://acme.com/replyninja/callback?code=5b0e…&state=8f1c2a…
+```
+
+If the owner denies, it goes to `cancel_uri` (or `redirect_uri`) with `error=access_denied` and your `state`.
+
+Check that `state` matches the one you sent. The code works **once** and expires after **60 seconds**.
+
+## 3. Swap the code for an API key
+
+From your server, `POST` the code to the token endpoint as a form:
+
+```bash
+curl https://api.replyninja.net/oauth/token \
+  -d grant_type=authorization_code \
+  -d code=5b0e… \
+  -d redirect_uri=https://acme.com/replyninja/callback \
+  -d code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+```
+
+Don't send a `client_id`. The `redirect_uri` must be exactly the one in the link.
+
+```json
+{
+  "access_token": "replyninja_sk_live_4f0c…",
+  "token_type": "Bearer",
+  "expires_in": 31536000,
+  "scope": "accounts:read bots:write"
+}
+```
+
+`access_token` is an API key for the owner's account. Store it securely, and send it as
+`Authorization: Bearer <key>` on API requests. `scope` lists the permissions the owner approved, which may leave out
+some of your optional ones.
+
+### Example (Node.js)
+
+```js
+import crypto from 'node:crypto';
+
+// 1. build the link
+const verifier = crypto.randomBytes(32).toString('base64url');
+const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+const state = crypto.randomBytes(16).toString('hex');
+// keep verifier and state in the user's session
+const link = 'https://bot.replyninja.net/oauth/connect?' + new URLSearchParams({
+  app_name: 'Acme CRM',
+  app_logo: 'https://acme.com/logo.png',
+  app_url: 'https://acme.com',
+  required_scopes: 'bots:write',
+  optional_scopes: 'ai_agents:write',
+  redirect_uri: 'https://acme.com/replyninja/callback',
+  state,
+  code_challenge: challenge,
+  code_challenge_method: 'S256',
+});
+
+// 3. in your callback, after checking state
+const res = await fetch('https://api.replyninja.net/oauth/token', {
+  method: 'POST',
+  body: new URLSearchParams({
+    grant_type: 'authorization_code',
+    code,
+    redirect_uri: 'https://acme.com/replyninja/callback',
+    code_verifier: verifier,
+  }),
+});
+const { access_token, scope } = await res.json();
+```
+
+## The key your app gets
+
+- It works on the REST API only, not on the [MCP server](/mcp/).
+- It lasts **one year**. There's no refresh token: to renew it, send the user through the link again.
+- It has the normal [rate limits](/concepts/rate-limits/), and counts toward the account's 100 active keys.
+- The owner sees it under **Developers → API Keys** as "Acme CRM" with a **Connected app** badge, your logo, its permissions and
+  its usage, and can change its permissions, disable it or delete it at any time. Handle `401` responses by asking
+  the user to connect again.
+- When the same app connects again (same `redirect_uri` site), the old key stops working and the new one replaces it.
+
+The account must have a subscription that includes the public API, and only the account owner can connect apps.
+
+## Errors
+
+The token endpoint answers errors as `{"error": "…", "error_description": "…"}`:
+
+| `error` | Status | Meaning |
+|---|---|---|
+| `invalid_grant` | 400 | The code is wrong, expired or already used; the `redirect_uri` or `code_verifier` doesn't match; or the account can no longer use the API. Send the user through the link again. |
+| `slow_down` | 429 | Too many token requests from your server. Wait a minute. |
+| `server_error` | 500 | Try again. |

@@ -18,10 +18,12 @@ const sidebars: SidebarsConfig = {
       items: [
         'getting-started/quick-start',
         'getting-started/authentication',
+        'getting-started/connect-apps',
         'getting-started/plans',
       ],
     },
     'mcp',
+    'build-an-app',
     {
       type: 'category',
       label: 'Resources',

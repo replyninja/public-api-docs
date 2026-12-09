@@ -1,0 +1,162 @@
+---
+title: Build an app for ReplyNinja users
+description: Build an app or integration that businesses using ReplyNinja can connect in a few clicks. How onboarding works, what to build, and how to keep the connection healthy.
+keywords: [ReplyNinja integration, ReplyNinja app, Connect ReplyNinja, OAuth, partner integration]
+---
+
+# Build an app for ReplyNinja users
+
+Businesses use ReplyNinja to answer customers on Facebook, Instagram and WhatsApp. If your product serves those same
+businesses (a CRM, a store builder, a booking or delivery system, an agency tool…), you can connect it to their
+ReplyNinja account. They keep using your product, and it keeps their bots, AI agents and templates up to date.
+
+Your users connect with a **Connect ReplyNinja** button. There's no partner program to join and nothing to register:
+build it, and any ReplyNinja user can connect.
+
+## What your users need
+
+- A ReplyNinja account whose subscription includes the public API (most plans do, see
+  [pricing](https://replyninja.net/#pricing)).
+- To be the account **owner**. Moderators can't connect apps.
+- At least one connected Facebook page, Instagram account or WhatsApp number, for most things your app will do.
+
+If someone doesn't have a ReplyNinja account yet, send them to [replyninja.net](https://replyninja.net) to sign up, then
+back to your Connect button.
+
+## The onboarding flow
+
+1. **In your app**, the user opens your integrations page and clicks **Connect ReplyNinja**.
+2. **In ReplyNinja**, they sign in if needed and see your app's name, logo and website, and the permissions you ask for.
+   They can switch off the optional ones, then click **Allow**.
+3. **Back in your app**, your server swaps the one-time code for an API key for their account.
+4. **Your app finishes the setup**: it checks the key, lists the user's accounts, and asks which ones to use.
+
+Steps 1 to 3 take a few seconds for the user. The details of the link and the code swap are in
+[Connect ReplyNinja to your app](/getting-started/connect-apps/).
+
+## Step by step
+
+### 1. Pick the permissions you need
+
+Decide what your app must do, and what is nice to have:
+
+| If your app… | Ask for |
+|---|---|
+| Shows the user's pages and numbers | nothing extra: `accounts:read` is always included |
+| Creates or updates bots (for example, a price list reply that follows your catalog) | `bots:write` |
+| Keeps an AI agent's knowledge in sync (products, opening hours, FAQs) | `ai_agents:write` |
+| Builds carousels or button messages for bots | `templates:write` |
+| Uploads images or files for bots and agents | `attachments:write` |
+
+Put what your app can't work without in `required_scopes`, and the rest in `optional_scopes`. Ask for less, and more
+owners will click Allow. See [Permissions](/concepts/permissions/) for the full list.
+
+### 2. Add the Connect button
+
+Show the button where users manage integrations in your app. A few things help owners trust it:
+
+- Use your real app name, a square logo on `https`, and your website. ReplyNinja shows them on the approval page, with
+  a note that it doesn't verify apps, and the site the user will be sent back to.
+- Say in a sentence what the connection does: "Keep your ReplyNinja AI agent up to date with your menu."
+- Use a `redirect_uri` on your own domain. The cancel page (`cancel_uri`) must be on the same site.
+
+```html
+<a href="/integrations/replyninja/start" class="button">Connect ReplyNinja</a>
+```
+
+Your `/integrations/replyninja/start` route builds the link with a fresh PKCE verifier and `state`, stores them in the
+user's session, and redirects. See the [example code](/getting-started/connect-apps/#example-nodejs).
+
+### 3. Handle the callback and save the key
+
+When the user comes back with a `code`:
+
+1. Check `state` against the one you stored.
+2. Swap the code at `POST https://api.replyninja.net/oauth/token` (within 60 seconds).
+3. Save `access_token` encrypted, tied to the user (or the workspace) in your app, with `scope` and the expiry
+   (`expires_in` seconds from now).
+
+If the user comes back with `error=access_denied`, they clicked Deny: show your integrations page again with a short
+note.
+
+Treat the key like a password. Never send it to the browser, put it in a URL, or write it to logs.
+
+### 4. Finish the setup
+
+Right after connecting, call the API with the new key:
+
+```bash
+# which permissions the owner approved
+curl https://api.replyninja.net/public-api/v1/me -H "Authorization: Bearer $KEY"
+
+# the pages, Instagram accounts and WhatsApp numbers in the account
+curl https://api.replyninja.net/public-api/v1/accounts -H "Authorization: Bearer $KEY"
+```
+
+- If `permissions` is missing one of your optional permissions, turn that feature off in your app and say how to
+  turn it on (connect again and leave it on).
+- If the user has several accounts, let them choose which ones your app should use, and store the account ids.
+- If they have none, ask them to connect a page or number in ReplyNinja first.
+
+Then do the first sync, and show the connection as active with the ReplyNinja account it uses.
+
+## Keeping the connection healthy
+
+### Errors that mean "the user must act"
+
+| Response | What happened | What your app should do |
+|---|---|---|
+| `401` `invalid_api_key` | The owner deleted the key, or connected again from another place. | Mark the connection as disconnected and show the Connect button. |
+| `401` `api_key_disabled` | The owner turned the key off under **Developers → API Keys**. | Pause syncing and tell the user. Resume when calls work again. |
+| `401` `api_key_expired` | The key passed its one-year expiry. | Show the Connect button to renew. |
+| `402` `subscription_inactive` | Their ReplyNinja subscription ended. | Pause syncing and ask them to renew in ReplyNinja. |
+| `403` `plan_not_eligible` | Their subscription no longer includes the public API. | Pause syncing and point them to [pricing](https://replyninja.net/#pricing). |
+| `403` `insufficient_scope` | The owner removed a permission from your key. | Turn that feature off, or ask them to connect again. |
+
+Don't retry these automatically: they won't fix themselves. See [Errors](/concepts/errors/) for every code.
+
+### Renewing before the key expires
+
+The key lasts a year and there's no refresh token. About two weeks before `expires_at`, ask the user to click
+**Reconnect**. It runs the same flow; ReplyNinja recognizes your app by the `redirect_uri` site, gives the same key a
+new secret and a new year, and the old secret stops working at once. Save the new one.
+
+### Staying within the limits
+
+The [rate limits](/concepts/rate-limits/) apply to your key: 60 requests a minute, and 30 writes a minute per account.
+The account's limit of 120 requests a minute is **shared with the owner's other keys and apps**, so:
+
+- Sync changes, not everything: send an update only when something changed in your app.
+- Spread scheduled jobs out instead of running every account at the same minute.
+- On `429`, wait for `Retry-After` and try again.
+
+### Disconnecting
+
+When the user disconnects in your app, delete the key you stored. The key stays in their ReplyNinja dashboard until
+they delete it, so tell them they can remove it under **Developers → API Keys**. Owners can also disconnect your app
+from there at any time; you'll see `401` on the next call.
+
+## Testing
+
+- Use your own ReplyNinja account to connect while you build.
+- For a local build, `redirect_uri` can be `http://localhost:<port>/…`. In production it must be `https`.
+- Connecting again from the same site replaces the key, so you can repeat the flow as often as you like. Each
+  connection counts toward the account's 100 active keys while it exists.
+
+## Before you launch
+
+- [ ] Ask only for the permissions you need, with the rest optional.
+- [ ] Your real name, logo and website in the link, and a `redirect_uri` on your domain.
+- [ ] `state` and PKCE checked on every callback.
+- [ ] Keys stored encrypted on your server, never in the browser or logs.
+- [ ] Each error in the table above shows the user what to do.
+- [ ] A Reconnect prompt before the key expires.
+- [ ] Syncs that respect the rate limits and back off on `429`.
+- [ ] A Disconnect option that deletes the stored key.
+
+## Related
+
+- [Connect ReplyNinja to your app](/getting-started/connect-apps/): the link parameters, the code swap and its errors.
+- [Resources](/resources/): everything your app can work with.
+- [API reference](/api/replyninja-api/): every endpoint and field.
+- [MCP server](/mcp/): for AI assistants. Keys from Connect ReplyNinja work on the REST API only.
