@@ -64,8 +64,8 @@ Show the button where users manage integrations in your app. A few things help o
 <a href="/integrations/replyninja/start" class="button">Connect ReplyNinja</a>
 ```
 
-Your `/integrations/replyninja/start` route builds the link with a fresh PKCE verifier and `state`, stores them in the
-user's session, and redirects. See the [example code](/getting-started/connect-apps/#example-nodejs).
+Your `/integrations/replyninja/start` route builds the link with a fresh `state` (and a PKCE verifier, which is
+optional but recommended), stores them in the user's session, and redirects. See the [example code](/getting-started/connect-apps/#example-nodejs).
 
 ### 3. Handle the callback and save the key
 
@@ -147,7 +147,7 @@ from there at any time; you'll see `401` on the next call.
 
 - [ ] Ask only for the permissions you need, with the rest optional.
 - [ ] Your real name, logo and website in the link, and a `redirect_uri` on your domain.
-- [ ] `state` and PKCE checked on every callback.
+- [ ] `state` checked on every callback, and PKCE used if you can.
 - [ ] Keys stored encrypted on your server, never in the browser or logs.
 - [ ] Each error in the table above shows the user what to do.
 - [ ] A Reconnect prompt before the key expires.

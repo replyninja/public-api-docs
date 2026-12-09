@@ -22,11 +22,11 @@ errors and renewals), start with [Build an app for ReplyNinja users](/build-an-a
 3. ReplyNinja sends the browser back to your `redirect_uri` with a one-time `code`.
 4. Your server swaps the code for an API key. You keep the key and use it on the API like any other key.
 
-This uses OAuth 2.0's authorization code flow with PKCE, without a client ID or secret.
+This uses OAuth 2.0's authorization code flow, without a client ID or secret. PKCE is optional, and recommended.
 
 ## 1. Send the user to ReplyNinja
 
-Create a random `code_verifier` and keep it with the user's session, then send the browser to:
+If you use PKCE, create a random `code_verifier` and keep it with the user's session. Then send the browser to:
 
 ```
 https://bot.replyninja.net/oauth/connect
@@ -52,8 +52,8 @@ https://bot.replyninja.net/oauth/connect
 | `redirect_uri` | Yes | Where to send the browser after the owner allows. `https`, or `http` on `localhost`; no `#fragment`. |
 | `cancel_uri` | No | Where to send the browser if the owner denies. It must be on the same site as `redirect_uri`. Without it, ReplyNinja uses `redirect_uri`. |
 | `state` | Recommended | A random value you check when the user comes back, to stop forged requests. Up to 1,024 characters. |
-| `code_challenge` | Yes | The base64url SHA-256 hash of your `code_verifier` (PKCE). |
-| `code_challenge_method` | Yes | Always `S256`. |
+| `code_challenge` | Recommended | The base64url SHA-256 hash of your `code_verifier` (PKCE). Leave it out to skip PKCE; the code swap then needs no `code_verifier`. |
+| `code_challenge_method` | No | `S256`, the only method supported. It's the default when you send a `code_challenge`, and can only be sent with one. |
 
 `accounts:read` is always included. Ask only for what your app needs: the owner sees every permission.
 
@@ -86,7 +86,8 @@ curl https://api.replyninja.net/oauth/token \
   -d code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
 ```
 
-Don't send a `client_id`. The `redirect_uri` must be exactly the one in the link.
+Don't send a `client_id`. The `redirect_uri` must be exactly the one in the link. Send `code_verifier` only if the
+link had a `code_challenge`; it's required then.
 
 ```json
 {
@@ -154,6 +155,6 @@ The token endpoint answers errors as `{"error": "…", "error_description": "…
 
 | `error` | Status | Meaning |
 |---|---|---|
-| `invalid_grant` | 400 | The code is wrong, expired or already used; the `redirect_uri` or `code_verifier` doesn't match; or the account can no longer use the API. Send the user through the link again. |
+| `invalid_grant` | 400 | The code is wrong, expired or already used; the `redirect_uri` doesn't match; the `code_verifier` is missing or doesn't match the link's `code_challenge`; or the account can no longer use the API. Send the user through the link again. |
 | `slow_down` | 429 | Too many token requests from your server. Wait a minute. |
 | `server_error` | 500 | Try again. |

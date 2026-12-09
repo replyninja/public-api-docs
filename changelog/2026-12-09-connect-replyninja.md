@@ -12,7 +12,7 @@ Apps can now let their users link a ReplyNinja account with a **Connect ReplyNin
 
 - No registration: your app's name, logo and permissions go in the link.
 - The owner sees what your app asks for and can switch optional permissions off.
-- Your server swaps a one-time code (PKCE) for an API key that works on the REST API and lasts a year.
+- Your server swaps a one-time code (with PKCE if you use it) for an API key that works on the REST API and lasts a year.
 
 Start with [Build an app for ReplyNinja users](/build-an-app/), then see the
 [technical reference](/getting-started/connect-apps/).
