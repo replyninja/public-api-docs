@@ -69,3 +69,9 @@ Every push to `master` deploys; pull requests get preview links.
 - Every claim must match the API's real behavior. When in doubt, check the spec.
 - Code samples use `$REPLYNINJA_API_KEY`, never a real key.
 - Red is ReplyNinja's brand color: use `:::caution` (yellow) for warnings.
+
+## License
+
+[MIT](LICENSE), covering the whole repo: docs, code samples, site code and the OpenAPI spec.
+
+ReplyNinja and the ReplyNinja logo are trademarks of ReplyNinja. The MIT license doesn't grant rights to use them.
