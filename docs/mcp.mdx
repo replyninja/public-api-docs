@@ -1,0 +1,122 @@
+---
+title: MCP server
+description: Connect Claude, Cursor, VS Code and other AI assistants to ReplyNinja with the ReplyNinja MCP server, using an API key.
+---
+
+# MCP server
+
+The ReplyNinja **MCP server** lets AI assistants work with your ReplyNinja account in plain language: "add a bot that
+sends our menu when someone writes menu", "update the agent's opening hours", "pause the follow-up reminder".
+
+It speaks the [Model Context Protocol](https://modelcontextprotocol.io) at:
+
+```
+https://api.replyninja.net/mcp
+```
+
+It uses the same [API keys](/getting-started/authentication/) as the API. Every tool runs an API request with your
+key, so the assistant can only do what the key's [permissions](/concepts/permissions/) allow, and the API's
+[rate limits](/concepts/rate-limits/) apply.
+
+## Connect your assistant
+
+Create a key in the dashboard under **Developers → API Keys**, with only the permissions the assistant needs. Then add
+the server to your assistant, replacing `$REPLYNINJA_API_KEY` with your key.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http replyninja https://api.replyninja.net/mcp \
+  --header "Authorization: Bearer $REPLYNINJA_API_KEY"
+```
+
+### Cursor
+
+In `.cursor/mcp.json` (one project) or `~/.cursor/mcp.json` (all projects):
+
+```json
+{
+  "mcpServers": {
+    "replyninja": {
+      "url": "https://api.replyninja.net/mcp",
+      "headers": { "Authorization": "Bearer $REPLYNINJA_API_KEY" }
+    }
+  }
+}
+```
+
+### VS Code
+
+In `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "replyninja": {
+      "type": "http",
+      "url": "https://api.replyninja.net/mcp",
+      "headers": { "Authorization": "Bearer $REPLYNINJA_API_KEY" }
+    }
+  }
+}
+```
+
+### Claude Desktop and other assistants
+
+Any MCP client that supports **Streamable HTTP** with a custom `Authorization` header works the same way. For clients
+that only run local servers, such as Claude Desktop's `claude_desktop_config.json`, use the `mcp-remote` bridge:
+
+```json
+{
+  "mcpServers": {
+    "replyninja": {
+      "command": "npx",
+      "args": ["mcp-remote", "https://api.replyninja.net/mcp",
+               "--header", "Authorization: Bearer ${REPLYNINJA_API_KEY}"],
+      "env": { "REPLYNINJA_API_KEY": "replyninja_sk_live_…" }
+    }
+  }
+}
+```
+
+:::info Connectors for claude.ai and ChatGPT
+Connecting from claude.ai or ChatGPT with a "Connect" button needs a sign-in flow instead of a key. It is coming
+later.
+:::
+
+## Tools
+
+The assistant only sees the tools your key's permissions allow.
+
+| Tool | Does | Permission |
+|---|---|---|
+| `whoami` | The key in use, its permissions and your plan. | none |
+| `list_accounts` | Your connected pages and numbers, with the AI agent on each. | `accounts:read` |
+| `assign_ai_agent` | Choose which AI agent replies on an account. | `ai_agents:write` |
+| `list_bots`, `get_bot` | Read bots. | `bots:read` |
+| `create_message_bot`, `update_message_bot` | Create or replace a message bot. | `bots:write` |
+| `create_comment_bot`, `update_comment_bot` | Create or replace a comment bot. | `bots:write` |
+| `delete_bot` | Delete a bot. | `bots:write` |
+| `list_templates`, `get_template` | Read interactive templates. | `templates:read` |
+| `create_template`, `update_template`, `delete_template` | Manage interactive templates. | `templates:write` |
+| `list_ai_agents`, `get_ai_agent` | Read AI agents. | `ai_agents:read` |
+| `create_ai_agent`, `update_ai_agent`, `delete_ai_agent` | Manage AI agents. | `ai_agents:write` |
+| `list_knowledge` | Read an AI agent’s knowledge. | `ai_agents:read` |
+| `add_knowledge`, `update_knowledge`, `delete_knowledge` | Manage an AI agent’s knowledge. | `ai_agents:write` |
+| `list_reminders` | Read an AI agent’s follow-up reminders. | `ai_agents:read` |
+| `add_reminder`, `update_reminder`, `delete_reminder` | Manage an AI agent’s reminders. | `ai_agents:write` |
+
+Tools that change or delete something are marked as such, so assistants can ask you before running them. Delete
+tools also tell the assistant to confirm with you first.
+
+## Good to know
+
+- **A read-only key is the safest start.** Give the key write permissions only when you want the assistant to make
+  changes.
+- **Limits:** 120 MCP requests a minute per key, on top of the API’s own limits, which count every tool call.
+  See [Rate limits](/concepts/rate-limits/).
+- **Errors** come back to the assistant as readable messages with the API’s [error code](/concepts/errors/), so it
+  can fix the request or tell you what to change, for example a missing permission.
+- **Files:** the MCP server works with text. To use files, upload them with the API’s
+  [attachments](/resources/attachments/) endpoint and give the assistant their ids.
+- Your key lives in your assistant’s settings. Delete it in the dashboard to cut off access at once.

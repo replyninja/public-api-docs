@@ -161,7 +161,7 @@ const config: Config = {
         // the reference pages are generated JSX; the OpenAPI file describes them better for an LLM
         excludeImports: true,
         removeDuplicateHeadings: true,
-        includeOrder: ['introduction.mdx', 'getting-started/quick-start.mdx', 'getting-started/**', 'resources/**', 'concepts/**', 'llms.mdx'],
+        includeOrder: ['introduction.mdx', 'getting-started/quick-start.mdx', 'getting-started/**', 'mcp.mdx', 'resources/**', 'concepts/**', 'llms.mdx'],
         ignoreFiles: ['api/**', 'guides/**'],
         rootContent: [
           'The ReplyNinja API is a REST API that connects your own systems to a ReplyNinja account. The resources it covers are listed under /resources/ and in the OpenAPI spec.',

@@ -21,6 +21,7 @@ const sidebars: SidebarsConfig = {
         'getting-started/plans',
       ],
     },
+    'mcp',
     {
       type: 'category',
       label: 'Resources',
