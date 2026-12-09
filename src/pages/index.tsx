@@ -22,7 +22,7 @@ const MORE = [
   {title: 'Authentication', text: 'Keys, permissions and keeping them safe.', to: '/getting-started/authentication/'},
   {title: 'Errors', text: 'Every error code and what to do about it.', to: '/concepts/errors/'},
   {title: 'OpenAPI spec', text: 'Import into Postman or Insomnia, or generate a client.', href: 'https://public-api-docs.replyninja.net/openapi.yaml'},
-  {title: 'MCP server', text: 'Connect Claude, Cursor and other AI assistants to your account.', to: '/mcp/'},
+  {title: 'MCP server', text: 'Connect Claude, ChatGPT, Cursor and other AI assistants to your account.', to: '/mcp/'},
   {title: 'Use with AI tools', text: 'llms.txt and Markdown versions of every page.', to: '/llms/'},
   {title: 'Changelog', text: 'New resources, endpoints and fields.', to: '/changelog/'},
   {title: 'Plans', text: 'Available on the Professional and Company plans.', to: '/getting-started/plans/'},

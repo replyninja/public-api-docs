@@ -20,12 +20,25 @@ Either way, every tool runs an API request as a key, so the assistant can only d
 
 ## Connect by signing in
 
-Apps that support MCP connectors, such as **claude.ai**, **Claude Desktop** and **ChatGPT**, connect with a few
-clicks:
+Apps that support MCP connectors connect with a few clicks. The steps are the same everywhere: add
+`https://api.replyninja.net/mcp` as a custom connector, sign in to ReplyNinja, choose what the app may do, and click
+**Allow**. You go back to the app, connected.
 
-1. In the app's connector settings, add a custom connector with the URL `https://api.replyninja.net/mcp`.
-2. Click **Connect**. ReplyNinja opens in your browser; sign in if you need to.
-3. Choose what the app can do, then click **Allow**. You go back to the app, connected.
+### Claude (claude.ai and Claude Desktop)
+
+1. Open **Settings → Connectors** and add a custom connector.
+2. Name it `ReplyNinja` and enter the URL `https://api.replyninja.net/mcp`.
+3. Click **Connect**, sign in to ReplyNinja if asked, choose the permissions and click **Allow**.
+
+### ChatGPT
+
+1. Open **Settings → Apps & Connectors**. Custom connectors may need **developer mode**, under the advanced
+   settings, depending on your plan.
+2. Create a connector named `ReplyNinja` with the URL `https://api.replyninja.net/mcp`, using OAuth to sign in.
+3. Sign in to ReplyNinja if asked, choose the permissions and click **Allow**.
+
+Menu names change from time to time; if you can't find them, look for "connectors" or "custom MCP server" in the
+app's help.
 
 Only the account owner can connect apps, on the Professional and Company plans.
 
@@ -50,6 +63,17 @@ key.
 claude mcp add --transport http replyninja https://api.replyninja.net/mcp \
   --header "Authorization: Bearer $REPLYNINJA_API_KEY"
 ```
+
+Claude Code can also sign in instead: run the command without `--header`, then `/mcp` in Claude Code to connect.
+
+### Codex CLI (OpenAI)
+
+```bash
+codex mcp add replyninja --url https://api.replyninja.net/mcp --bearer-token-env-var REPLYNINJA_API_KEY
+```
+
+Or sign in instead of using a key: run `codex mcp add replyninja --url https://api.replyninja.net/mcp`, then
+`codex mcp login replyninja`.
 
 ### Cursor
 
@@ -82,8 +106,6 @@ In `.vscode/mcp.json`:
 }
 ```
 
-Claude Code can also sign in instead: run the command without `--header`, then `/mcp` in Claude Code to connect.
-
 ### Other assistants
 
 Any MCP client that supports **Streamable HTTP** with a custom `Authorization` header works the same way. For clients
@@ -101,6 +123,54 @@ that only run local servers, use the `mcp-remote` bridge:
   }
 }
 ```
+
+## From your own code
+
+Both the Claude API and the OpenAI API can call a remote MCP server for you. Pass your key, and the model can use
+ReplyNinja's tools in its reply.
+
+### Claude API
+
+```bash
+curl https://api.anthropic.com/v1/messages \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "anthropic-beta: mcp-client-2025-11-20" \
+  -H "content-type: application/json" \
+  -d '{
+    "model": "claude-opus-5-5",
+    "max_tokens": 4096,
+    "mcp_servers": [{
+      "type": "url",
+      "url": "https://api.replyninja.net/mcp",
+      "name": "replyninja",
+      "authorization_token": "'$REPLYNINJA_API_KEY'"
+    }],
+    "tools": [{ "type": "mcp_toolset", "mcp_server_name": "replyninja" }],
+    "messages": [{ "role": "user", "content": "Which bots do we have on Instagram?" }]
+  }'
+```
+
+### OpenAI API
+
+```bash
+curl https://api.openai.com/v1/responses \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-5",
+    "tools": [{
+      "type": "mcp",
+      "server_label": "replyninja",
+      "server_url": "https://api.replyninja.net/mcp",
+      "headers": { "Authorization": "Bearer '$REPLYNINJA_API_KEY'" },
+      "require_approval": "always"
+    }],
+    "input": "Which bots do we have on Instagram?"
+  }'
+```
+
+Use the model your account has access to. Keep the key on your server: never put it in a browser or mobile app.
 
 ## Tools
 
