@@ -26,8 +26,8 @@ On an error, `data` holds an error object:
 | `invalid_api_key` | 401 | The key is missing, malformed, deleted or unknown. | Check the `Authorization: Bearer <key>` header. |
 | `api_key_disabled` | 401 | The key was disabled in the dashboard. | Enable it, or use another key. |
 | `api_key_expired` | 401 | The key passed its expiry date. | Create a new key. |
-| `subscription_inactive` | 402 | Your subscription has ended. | Renew a Professional or Company plan. |
-| `plan_not_eligible` | 403 | Your plan doesn’t include the API. | Upgrade to Professional or Company. |
+| `subscription_inactive` | 402 | Your subscription has ended. | Renew your plan. |
+| `plan_not_eligible` | 403 | Your plan doesn’t include API or AI MCP access. | Move to a plan that does. See [pricing](https://replyninja.net/#pricing). |
 | `insufficient_scope` | 403 | The key lacks the [permission](/concepts/permissions/) this endpoint needs. | Add the permission to the key. |
 | `feature_not_in_plan` | 403 | Your plan doesn’t include this feature. | Upgrade your plan. |
 | `quota_exceeded` | 403 | You reached a plan limit, e.g. the number of AI agents. | Delete something or upgrade. |

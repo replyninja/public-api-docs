@@ -8,7 +8,7 @@ info:
     The ReplyNinja API lets your own systems work with your ReplyNinja account. The resources it covers are grouped
     by tag below; new resources and fields are added over time without a new version.
 
-    **Plans.** The API is available on the Professional and Company plans.
+    **Plans.** API and AI MCP access are included in most plans. See https://replyninja.net/#pricing.
 
     **Authentication.** Create a key in the dashboard (Developers → API Keys) and send it in the
     `Authorization` header: `Authorization: Bearer replyninja_sk_live_…`. Keys are shown once, so store them safely.
@@ -1267,7 +1267,6 @@ components:
         org_id: { type: string, format: uuid }
         permissions: { type: array, items: { type: string }, examples: [[bots:write, ai_agents:read]] }
         expires_at: { type: string, format: date-time }
-        plan_code: { type: string, examples: [ninja-pro-monthly-v2] }
     Account:
       type: object
       properties:

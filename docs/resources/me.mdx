@@ -1,13 +1,13 @@
 ---
 title: Me
 sidebar_position: 1
-description: Check which API key is making a request, what it is allowed to do and which plan your ReplyNinja organization is on.
+description: Check which API key is making a request and what it is allowed to do.
 ---
 
 # Me
 
 Information about the API key making the request and the organization it belongs to. Use it to check that a key
-works, see its permissions before calling other endpoints, and show which plan you are on.
+works and see its permissions before calling other endpoints.
 
 **Permission:** none. Any valid key can call it.
 
@@ -20,7 +20,6 @@ works, see its permissions before calling other endpoints, and show which plan y
 | `org_id` | uuid | Your ReplyNinja organization. |
 | `permissions` | string[] | The key’s [permissions](/concepts/permissions/), for example `["bots:write"]`. |
 | `expires_at` | date-time | When the key stops working. |
-| `plan_code` | string | Your organization’s current plan. |
 
 ## Endpoints
 
@@ -45,8 +44,7 @@ curl https://api.replyninja.net/public-api/v1/me \
     "name": "CRM sync",
     "org_id": "2f1e…",
     "permissions": ["accounts:read", "bots:write"],
-    "expires_at": "2027-12-05T10:00:00Z",
-    "plan_code": "ninja-pro-monthly-v2"
+    "expires_at": "2027-12-05T10:00:00Z"
   }
 }
 ```
