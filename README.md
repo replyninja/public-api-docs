@@ -50,26 +50,6 @@ Set `REPLYNINJA_SPEC=/path/to/openapi.yaml` if core lives somewhere else.
   `docusaurus-plugin-llms`. The generated API reference pages are left out of them; `/openapi.yaml` describes the API
   better for LLMs.
 
-## Deploying
-
-Hosted on Cloudflare Pages:
-
-| Setting | Value |
-|---|---|
-| Build command | `npm run build` |
-| Output directory | `build` |
-| Environment | `NODE_VERSION=22` |
-| Custom domain | `public-api-docs.replyninja.net` |
-
-Every push to `master` deploys; pull requests get preview links.
-
-## Style
-
-- American English, short sentences, active voice. Write for a developer reading quickly.
-- Every claim must match the API's real behavior. When in doubt, check the spec.
-- Code samples use `$REPLYNINJA_API_KEY`, never a real key.
-- Red is ReplyNinja's brand color: use `:::caution` (yellow) for warnings.
-
 ## License
 
 [MIT](LICENSE), covering the whole repo: docs, code samples, site code and the OpenAPI spec.
