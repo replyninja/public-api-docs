@@ -99,10 +99,10 @@ You get the key, its permissions and your plan:
 ## 3. List your accounts
 
 Bots belong to an account (a Facebook page, Instagram account or WhatsApp number), so most integrations start by
-getting their ids (called profile ids in the API). This needs the `accounts:read` permission.
+getting their ids. This needs the `accounts:read` permission.
 
 ```bash
-curl https://api.replyninja.net/public-api/v1/profiles \
+curl https://api.replyninja.net/public-api/v1/accounts \
   -H "Authorization: Bearer $REPLYNINJA_API_KEY"
 ```
 

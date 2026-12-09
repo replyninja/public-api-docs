@@ -43,18 +43,18 @@ The main fields. Every field is in the [reference](/api/get-bot/).
 
 | Method | Path | Permission | |
 |---|---|---|---|
-| `GET` | `/profiles/{profileId}/bots` | `bots:read` | [List bots](/api/list-bots/) |
-| `GET` | `/profiles/{profileId}/bots/{botId}` | `bots:read` | [Get a bot](/api/get-bot/) |
-| `POST` | `/profiles/{profileId}/bots/message` | `bots:write` | [Create a message bot](/api/create-message-bot/) |
-| `PUT` | `/profiles/{profileId}/bots/message/{botId}` | `bots:write` | [Update a message bot](/api/update-message-bot/) |
-| `POST` | `/profiles/{profileId}/bots/comment` | `bots:write` | [Create a comment bot](/api/create-comment-bot/) |
-| `PUT` | `/profiles/{profileId}/bots/comment/{botId}` | `bots:write` | [Update a comment bot](/api/update-comment-bot/) |
-| `DELETE` | `/profiles/{profileId}/bots/{botId}` | `bots:write` | [Delete a bot](/api/delete-bot/) |
+| `GET` | `/accounts/{accountId}/bots` | `bots:read` | [List bots](/api/list-bots/) |
+| `GET` | `/accounts/{accountId}/bots/{botId}` | `bots:read` | [Get a bot](/api/get-bot/) |
+| `POST` | `/accounts/{accountId}/bots/message` | `bots:write` | [Create a message bot](/api/create-message-bot/) |
+| `PUT` | `/accounts/{accountId}/bots/message/{botId}` | `bots:write` | [Update a message bot](/api/update-message-bot/) |
+| `POST` | `/accounts/{accountId}/bots/comment` | `bots:write` | [Create a comment bot](/api/create-comment-bot/) |
+| `PUT` | `/accounts/{accountId}/bots/comment/{botId}` | `bots:write` | [Update a comment bot](/api/update-comment-bot/) |
+| `DELETE` | `/accounts/{accountId}/bots/{botId}` | `bots:write` | [Delete a bot](/api/delete-bot/) |
 
 ## Example
 
 ```bash
-curl -X POST https://api.replyninja.net/public-api/v1/profiles/$PROFILE_ID/bots/message \
+curl -X POST https://api.replyninja.net/public-api/v1/accounts/$ACCOUNT_ID/bots/message \
   -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -73,7 +73,7 @@ Send a file with the reply, such as a menu or a price list: upload it as an [att
 pass its id in the message's `attachments`:
 
 ```bash
-curl -X POST https://api.replyninja.net/public-api/v1/profiles/$PROFILE_ID/bots/message \
+curl -X POST https://api.replyninja.net/public-api/v1/accounts/$ACCOUNT_ID/bots/message \
   -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

@@ -20,7 +20,7 @@ const headers = {
   'Content-Type': 'application/json',
 };
 
-const {data: profiles} = await (await fetch(`${api}/profiles`, {headers})).json();
+const {data: profiles} = await (await fetch(`${api}/accounts`, {headers})).json();
 ```
 
 Each profile has a `platform_id`: `FB` (Facebook page), `IG` (Instagram account) or `WA` (WhatsApp number).
@@ -70,7 +70,7 @@ for (const profile of profiles) {
   if (profile.platform_id === 'FB' || profile.platform_id === 'IG') jobs.push(['comment', commentBot]);
 
   for (const [kind, bot] of jobs) {
-    const res = await fetch(`${api}/profiles/${profile.id}/bots/${kind}`, {
+    const res = await fetch(`${api}/accounts/${profile.id}/bots/${kind}`, {
       method: 'POST',
       headers,
       body: JSON.stringify(bot),
@@ -90,4 +90,4 @@ An account can make 30 writes a minute. Pausing about two seconds between writes
 ## Updating later
 
 Updating a bot replaces it, so send the whole bot, as when creating it:
-`PUT /profiles/{profileId}/bots/message/{botId}`. Store the bot ids you get back, or find them with `GET /profiles/{profileId}/bots`.
+`PUT /accounts/{accountId}/bots/message/{botId}`. Store the bot ids you get back, or find them with `GET /accounts/{accountId}/bots`.

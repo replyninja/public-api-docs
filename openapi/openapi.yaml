@@ -40,7 +40,7 @@ security:
 tags:
   - name: Me
   - name: Accounts
-    description: "Your connected Facebook pages, Instagram accounts and WhatsApp numbers. Called profiles in paths and fields: `/profiles`, `profileId`, `profile_id`."
+    description: Your connected Facebook pages, Instagram accounts and WhatsApp numbers.
   - name: Bots
     description: Comment bots (Facebook and Instagram) and message bots (all platforms) of one account.
   - name: Templates
@@ -75,12 +75,12 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles:
+  /accounts:
     get:
       tags: [Accounts]
       summary: List accounts
       description: "Scope: `accounts:read`."
-      operationId: listProfiles
+      operationId: listAccounts
       responses:
         "200":
           description: Your accounts
@@ -97,14 +97,14 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/ai-agent:
+  /accounts/{accountId}/ai-agent:
     put:
       tags: [Accounts, AI agents]
       summary: Assign an AI agent to an account
       description: "Sets the AI agent that replies on the account, or removes it with `null`. Scope: `ai_agents:write`."
       operationId: assignAIAgent
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
       requestBody:
         required: true
         content:
@@ -138,14 +138,14 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/bots:
+  /accounts/{accountId}/bots:
     get:
       tags: [Bots]
       summary: List bots
       description: "Scope: `bots:read`."
       operationId: listBots
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/page"
       responses:
         "200":
@@ -169,14 +169,14 @@ paths:
         "409": { $ref: "#/components/responses/ProfileInactive" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/bots/{botId}:
+  /accounts/{accountId}/bots/{botId}:
     get:
       tags: [Bots]
       summary: Get a bot
       description: "Scope: `bots:read`."
       operationId: getBot
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/botId"
       responses:
         "200": { $ref: "#/components/responses/BotResponse" }
@@ -190,7 +190,7 @@ paths:
       description: "Scope: `bots:write`."
       operationId: deleteBot
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/botId"
       responses:
         "200": { $ref: "#/components/responses/Deleted" }
@@ -199,14 +199,14 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/bots/message:
+  /accounts/{accountId}/bots/message:
     post:
       tags: [Bots]
       summary: Create a message bot
       description: "Replies to private messages that contain one of `specific_words`. All platforms. Scope: `bots:write`."
       operationId: createMessageBot
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
       requestBody:
         required: true
         content:
@@ -231,14 +231,14 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/bots/message/{botId}:
+  /accounts/{accountId}/bots/message/{botId}:
     put:
       tags: [Bots]
       summary: Update a message bot
       description: "Send the whole bot, as when creating it. Scope: `bots:write`."
       operationId: updateMessageBot
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/botId"
       requestBody:
         required: true
@@ -254,14 +254,14 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/bots/comment:
+  /accounts/{accountId}/bots/comment:
     post:
       tags: [Bots]
       summary: Create a comment bot
       description: "Acts on comments under your posts and ads. Facebook and Instagram accounts only. Scope: `bots:write`."
       operationId: createCommentBot
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
       requestBody:
         required: true
         content:
@@ -293,14 +293,14 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/bots/comment/{botId}:
+  /accounts/{accountId}/bots/comment/{botId}:
     put:
       tags: [Bots]
       summary: Update a comment bot
       description: "Send the whole bot, as when creating it. Scope: `bots:write`."
       operationId: updateCommentBot
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/botId"
       requestBody:
         required: true
@@ -316,14 +316,14 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/templates:
+  /accounts/{accountId}/templates:
     get:
       tags: [Templates]
       summary: List templates
       description: "Scope: `templates:read`."
       operationId: listTemplates
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/page"
         - name: templateType
           in: query
@@ -357,14 +357,14 @@ paths:
         "409": { $ref: "#/components/responses/ProfileInactive" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/templates/{templateId}:
+  /accounts/{accountId}/templates/{templateId}:
     get:
       tags: [Templates]
       summary: Get a template
       description: "With its cards, buttons, options and replies. Scope: `templates:read`."
       operationId: getTemplate
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/templateId"
       responses:
         "200": { $ref: "#/components/responses/TemplateResponse" }
@@ -378,7 +378,7 @@ paths:
       description: "Bots and buttons that send it stop sending it. Scope: `templates:write`."
       operationId: deleteTemplate
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/templateId"
       responses:
         "200": { $ref: "#/components/responses/Deleted" }
@@ -388,14 +388,14 @@ paths:
         "409": { $ref: "#/components/responses/Conflict" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/templates/generic:
+  /accounts/{accountId}/templates/generic:
     post:
       tags: [Templates]
       summary: Create a generic template
       description: "A carousel of 1 to 10 cards, each with a headline, text, an image and up to 3 buttons. Scope: `templates:write`."
       operationId: createGenericTemplate
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
       requestBody:
         required: true
         content:
@@ -420,7 +420,7 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/templates/generic/{templateId}:
+  /accounts/{accountId}/templates/generic/{templateId}:
     put:
       tags: [Templates]
       summary: Update a generic template
@@ -430,7 +430,7 @@ paths:
         time; another one meanwhile gets `409 conflict`. Scope: `templates:write`.
       operationId: updateGenericTemplate
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/templateId"
       requestBody:
         required: true
@@ -447,14 +447,14 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/templates/button:
+  /accounts/{accountId}/templates/button:
     post:
       tags: [Templates]
       summary: Create a button template
       description: "Text with 1 to 3 buttons. A button opens a link or sends a reply. Scope: `templates:write`."
       operationId: createButtonTemplate
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
       requestBody:
         required: true
         content:
@@ -476,7 +476,7 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/templates/button/{templateId}:
+  /accounts/{accountId}/templates/button/{templateId}:
     put:
       tags: [Templates]
       summary: Update a button template
@@ -486,7 +486,7 @@ paths:
         time; another one meanwhile gets `409 conflict`. Scope: `templates:write`.
       operationId: updateButtonTemplate
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/templateId"
       requestBody:
         required: true
@@ -503,14 +503,14 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/templates/quick-reply:
+  /accounts/{accountId}/templates/quick-reply:
     post:
       tags: [Templates]
       summary: Create a quick reply template
       description: "Text with up to 13 options to tap, or a request for the customer's email or phone number. Scope: `templates:write`."
       operationId: createQuickReplyTemplate
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
       requestBody:
         required: true
         content:
@@ -533,7 +533,7 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/templates/quick-reply/{templateId}:
+  /accounts/{accountId}/templates/quick-reply/{templateId}:
     put:
       tags: [Templates]
       summary: Update a quick reply template
@@ -543,7 +543,7 @@ paths:
         time; another one meanwhile gets `409 conflict`. Scope: `templates:write`.
       operationId: updateQuickReplyTemplate
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/templateId"
       requestBody:
         required: true
@@ -560,14 +560,14 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/templates/subscription:
+  /accounts/{accountId}/templates/subscription:
     post:
       tags: [Templates]
       summary: Create a subscription template
       description: "Asks the customer to opt in to receiving your updates. Facebook and Instagram accounts only. Scope: `templates:write`."
       operationId: createSubscriptionTemplate
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
       requestBody:
         required: true
         content:
@@ -587,7 +587,7 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
-  /profiles/{profileId}/templates/subscription/{templateId}:
+  /accounts/{accountId}/templates/subscription/{templateId}:
     put:
       tags: [Templates]
       summary: Update a subscription template
@@ -597,7 +597,7 @@ paths:
         time; another one meanwhile gets `409 conflict`. Scope: `templates:write`.
       operationId: updateSubscriptionTemplate
       parameters:
-        - $ref: "#/components/parameters/profileId"
+        - $ref: "#/components/parameters/accountId"
         - $ref: "#/components/parameters/templateId"
       requestBody:
         required: true
@@ -1042,11 +1042,11 @@ components:
       description: Create keys in the dashboard under Developers → API Keys.
 
   parameters:
-    profileId:
-      name: profileId
+    accountId:
+      name: accountId
       in: path
       required: true
-      description: An account id from `GET /profiles` (accounts are called profiles in the API).
+      description: An account id from `GET /accounts`.
       schema: { type: string, format: uuid }
     botId:
       name: botId
@@ -1310,7 +1310,7 @@ components:
         specific_words: { type: array, maxItems: 1000, items: { type: string }, description: Keywords that trigger the bot. Empty = every message or comment. }
         min_time_since_bot_last_engaged: { type: integer, minimum: 0, maximum: 63072000, description: Seconds before this bot can act on the same contact again. }
         min_time_since_any_bot_engaged: { type: integer, minimum: 0, maximum: 63072000, description: Seconds since any bot last acted on the contact. }
-        send_template_id: { type: string, format: uuid, description: "An interactive template of the same account to send, from `GET /profiles/{profileId}/templates`. Message bots send it as the message; comment bots as the private reply." }
+        send_template_id: { type: string, format: uuid, description: "An interactive template of the same account to send, from `GET /accounts/{accountId}/templates`. Message bots send it as the message; comment bots as the private reply." }
         ban_user: { type: boolean }
         add_to_contacts: { type: boolean }
         remove_from_contacts: { type: boolean, description: Can't be true with add_to_contacts. }

@@ -12,7 +12,7 @@ resources belong to an account, so listing accounts is usually the first call an
 Accounts are connected and disconnected in the dashboard. The API lists them and sets which AI agent replies on each.
 
 :::note Called profiles in the API
-In paths and fields, accounts are called profiles: `GET /profiles`, `{profileId}` and `profile_id`.
+In paths and fields, accounts are called profiles: `GET /accounts`, `{accountId}` and `profile_id`.
 :::
 
 **Permissions:** `accounts:read` to list them; every key has it. Choosing the AI agent of an account needs `ai_agents:write`.
@@ -21,7 +21,7 @@ In paths and fields, accounts are called profiles: `GET /profiles`, `{profileId}
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | uuid | Use it in paths such as `/profiles/{profileId}/bots`. |
+| `id` | uuid | Use it in paths such as `/accounts/{accountId}/bots`. |
 | `platform_id` | `FB` · `IG` · `WA` | Facebook page, Instagram account or WhatsApp number. |
 | `name` | string | The page, account or business name. |
 | `username` | string | The Instagram username, when there is one. |
@@ -35,8 +35,8 @@ In paths and fields, accounts are called profiles: `GET /profiles`, `{profileId}
 
 | Method | Path | Permission | |
 |---|---|---|---|
-| `GET` | `/profiles` | `accounts:read` | [List accounts](/api/list-profiles/) |
-| `PUT` | `/profiles/{profileId}/ai-agent` | `ai_agents:write` | [Assign an AI agent](/api/assign-ai-agent/) |
+| `GET` | `/accounts` | `accounts:read` | [List accounts](/api/list-accounts/) |
+| `PUT` | `/accounts/{accountId}/ai-agent` | `ai_agents:write` | [Assign an AI agent](/api/assign-ai-agent/) |
 
 ## Good to know
 

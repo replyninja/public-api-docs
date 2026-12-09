@@ -11,3 +11,5 @@
 /api/knowledge-items/  /api/ai-agent-knowledge-items/  301
 /api/reminders         /api/ai-agent-reminders/        301
 /api/reminders/        /api/ai-agent-reminders/        301
+/api/list-profiles     /api/list-accounts/    301
+/api/list-profiles/    /api/list-accounts/    301

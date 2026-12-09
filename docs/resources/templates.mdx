@@ -46,17 +46,17 @@ A reply that sends another template shows it in full as `send_template`.
 
 | Method | Path | Permission | |
 |---|---|---|---|
-| `GET` | `/profiles/{profileId}/templates` | `templates:read` | [List templates](/api/list-templates/) |
-| `GET` | `/profiles/{profileId}/templates/{templateId}` | `templates:read` | [Get a template](/api/get-template/) |
-| `POST` | `/profiles/{profileId}/templates/generic` | `templates:write` | [Create a generic template](/api/create-generic-template/) |
-| `PUT` | `/profiles/{profileId}/templates/generic/{templateId}` | `templates:write` | [Update a generic template](/api/update-generic-template/) |
-| `POST` | `/profiles/{profileId}/templates/button` | `templates:write` | [Create a button template](/api/create-button-template/) |
-| `PUT` | `/profiles/{profileId}/templates/button/{templateId}` | `templates:write` | [Update a button template](/api/update-button-template/) |
-| `POST` | `/profiles/{profileId}/templates/quick-reply` | `templates:write` | [Create a quick reply template](/api/create-quick-reply-template/) |
-| `PUT` | `/profiles/{profileId}/templates/quick-reply/{templateId}` | `templates:write` | [Update a quick reply template](/api/update-quick-reply-template/) |
-| `POST` | `/profiles/{profileId}/templates/subscription` | `templates:write` | [Create a subscription template](/api/create-subscription-template/) |
-| `PUT` | `/profiles/{profileId}/templates/subscription/{templateId}` | `templates:write` | [Update a subscription template](/api/update-subscription-template/) |
-| `DELETE` | `/profiles/{profileId}/templates/{templateId}` | `templates:write` | [Delete a template](/api/delete-template/) |
+| `GET` | `/accounts/{accountId}/templates` | `templates:read` | [List templates](/api/list-templates/) |
+| `GET` | `/accounts/{accountId}/templates/{templateId}` | `templates:read` | [Get a template](/api/get-template/) |
+| `POST` | `/accounts/{accountId}/templates/generic` | `templates:write` | [Create a generic template](/api/create-generic-template/) |
+| `PUT` | `/accounts/{accountId}/templates/generic/{templateId}` | `templates:write` | [Update a generic template](/api/update-generic-template/) |
+| `POST` | `/accounts/{accountId}/templates/button` | `templates:write` | [Create a button template](/api/create-button-template/) |
+| `PUT` | `/accounts/{accountId}/templates/button/{templateId}` | `templates:write` | [Update a button template](/api/update-button-template/) |
+| `POST` | `/accounts/{accountId}/templates/quick-reply` | `templates:write` | [Create a quick reply template](/api/create-quick-reply-template/) |
+| `PUT` | `/accounts/{accountId}/templates/quick-reply/{templateId}` | `templates:write` | [Update a quick reply template](/api/update-quick-reply-template/) |
+| `POST` | `/accounts/{accountId}/templates/subscription` | `templates:write` | [Create a subscription template](/api/create-subscription-template/) |
+| `PUT` | `/accounts/{accountId}/templates/subscription/{templateId}` | `templates:write` | [Update a subscription template](/api/update-subscription-template/) |
+| `DELETE` | `/accounts/{accountId}/templates/{templateId}` | `templates:write` | [Delete a template](/api/delete-template/) |
 
 Filter the list with `?templateType=Button` (or `Generic`, `QuickReply`, `Subscription`) and
 `?templateNameSearch=menu`.
@@ -66,7 +66,7 @@ Filter the list with `?templateType=Button` (or `Generic`, `QuickReply`, `Subscr
 A menu with a price list and a link:
 
 ```bash
-curl -X POST https://api.replyninja.net/public-api/v1/profiles/$PROFILE_ID/templates/button \
+curl -X POST https://api.replyninja.net/public-api/v1/accounts/$ACCOUNT_ID/templates/button \
   -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -82,7 +82,7 @@ curl -X POST https://api.replyninja.net/public-api/v1/profiles/$PROFILE_ID/templ
 Send it with a bot when someone writes "menu":
 
 ```bash
-curl -X POST https://api.replyninja.net/public-api/v1/profiles/$PROFILE_ID/bots/message \
+curl -X POST https://api.replyninja.net/public-api/v1/accounts/$ACCOUNT_ID/bots/message \
   -H "Authorization: Bearer $REPLYNINJA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
