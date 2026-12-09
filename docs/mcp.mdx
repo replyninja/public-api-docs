@@ -123,9 +123,14 @@ The assistant only sees the tools your key's permissions allow.
 | `add_knowledge`, `update_knowledge`, `delete_knowledge` | Manage an AI agent’s knowledge. | `ai_agents:write` |
 | `list_reminders` | Read an AI agent’s follow-up reminders. | `ai_agents:read` |
 | `add_reminder`, `update_reminder`, `delete_reminder` | Manage an AI agent’s reminders. | `ai_agents:write` |
+| `upload_file` | Download a file from a public link and upload it, for use in bots, templates and knowledge. | `attachments:write` |
+| `get_attachment` | Read an uploaded file. | `attachments:read` |
 
 Tools that change or delete something are marked as such, so assistants can ask you before running them. Delete
 tools also tell the assistant to confirm with you first.
+
+Results come back as text and as structured JSON (`structuredContent`; lists are under `items`), so apps can show
+them as tables or cards.
 
 ## Good to know
 
@@ -135,8 +140,10 @@ tools also tell the assistant to confirm with you first.
   See [Rate limits](/concepts/rate-limits/).
 - **Errors** come back to the assistant as readable messages with the API’s [error code](/concepts/errors/), so it
   can fix the request or tell you what to change, for example a missing permission.
-- **Files:** the MCP server works with text. To use files, upload them with the API’s
-  [attachments](/resources/attachments/) endpoint and give the assistant their ids.
+- **Files:** `upload_file` downloads a file from a public `http(s)` link, up to 4 MB, with the same type checks and
+  daily limits as [attachments](/resources/attachments/). Links to private or internal addresses are refused.
+- **Usage:** each key and connected app on **Developers → API Keys** shows its requests today and in the last 7
+  days. Every tool call counts as one API request.
 - Delete a key or connected app in the dashboard to cut off access at once.
 - For app developers: the server follows the MCP authorization spec. It advertises
   `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server`, supports dynamic client
