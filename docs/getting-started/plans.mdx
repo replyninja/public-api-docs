@@ -1,24 +1,22 @@
 ---
 title: Plans
-description: The ReplyNinja API and AI MCP access are included in most ReplyNinja plans. What happens to your keys when your plan changes or ends.
+description: The ReplyNinja API and AI MCP access are included in every ReplyNinja plan and the free trial. What happens to your keys when your plan or trial ends.
 ---
 
 # Plans
 
-API and AI MCP access are included in most plans, but not in every plan or the free trial. See
-[pricing](https://replyninja.net/#pricing) for the plans that include **Public API & AI MCP Access**.
+API and AI MCP access are included in every plan and in the free trial. See
+[pricing](https://replyninja.net/#pricing).
 
 Your plan’s limits apply to the API exactly as they do in the dashboard. For example, creating an AI agent beyond your
 plan’s number of agents returns `quota_exceeded`.
 
-## When your plan changes
+## When your plan or trial ends
 
-Your keys stay when you change plans, but they only work while your plan includes API access:
+Your keys stay when you change plans, but they only work while you have an active plan or free trial:
 
 | Situation | Response | Error code |
 |---|---|---|
-| Your subscription ended | `402` | `subscription_inactive` |
-| You moved to a plan without API access | `403` | `plan_not_eligible` |
+| Your subscription or free trial ended | `402` | `subscription_inactive` |
 
-As soon as you subscribe to a plan with API access again, the same keys work again. Plan changes apply within a
-minute.
+As soon as you subscribe to a plan again, the same keys work again. Plan changes apply within a minute.

@@ -25,7 +25,7 @@ const MORE = [
   {title: 'MCP server', text: 'Connect Claude, ChatGPT, Cursor and other AI assistants to your account.', to: '/mcp/'},
   {title: 'Use with AI tools', text: 'llms.txt and Markdown versions of every page.', to: '/llms/'},
   {title: 'Changelog', text: 'New resources, endpoints and fields.', to: '/changelog/'},
-  {title: 'Plans', text: 'Included in most plans. See which ones.', to: '/getting-started/plans/'},
+  {title: 'Plans', text: 'Included in every plan and the free trial.', to: '/getting-started/plans/'},
 ];
 
 function Hero(): ReactNode {

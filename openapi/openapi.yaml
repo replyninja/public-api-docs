@@ -8,7 +8,7 @@ info:
     The ReplyNinja API lets your own systems work with your ReplyNinja account. The resources it covers are grouped
     by tag below; new resources and fields are added over time without a new version.
 
-    **Plans.** API and AI MCP access are included in most plans. See https://replyninja.net/#pricing.
+    **Plans.** API and AI MCP access are included in every plan and the free trial. See https://replyninja.net/#pricing.
 
     **Authentication.** Create a key in the dashboard (Developers → API Keys) and send it in the
     `Authorization` header: `Authorization: Bearer replyninja_sk_live_…`. Keys are shown once, so store them safely.
